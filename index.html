@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THRIVE Auto Detailing — Complete Business System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#CC1C1C;--red-dk:#991010;--red-pale:#FFF5F5;--red-border:#F5DADA;--red-glow:rgba(204,28,28,.08);
+  --black:#111;--charcoal:#2A2A2A;--grey-dk:#444;--grey-mid:#777;--grey-lt:#BBB;
+  --grey-pale:#F4F4F4;--grey-rule:#E8E8E8;--white:#FFFFFF;--cream:#FAFAF8;
+  --gold:#8B6914;--gold-pale:#FDF8EC;--green:#15803D;--green-pale:#F0FDF4;
+  --blue:#1D4ED8;--blue-pale:#EFF6FF;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.07);--shadow-md:0 4px 16px rgba(0,0,0,.09);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);--shadow-red:0 4px 20px rgba(204,28,28,.18);
+  --radius:8px;--radius-lg:14px;--radius-xl:20px;
+  --sidebar-w:220px;--nav-h:60px;
+  --font-d:'Playfair Display',Georgia,serif;--font-b:'Lato',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-b);background:var(--white);color:var(--charcoal);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+a{color:var(--red);text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--grey-pale);}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px;}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--black);color:var(--white);position:fixed;top:0;left:0;bottom:0;z-index:300;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.sb-logo{padding:1.25rem 1rem 1rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;display:flex;align-items:center;gap:.75rem;}
+.sb-logo img{height:38px;width:auto;object-fit:contain;}
+.sb-brand-name{font-family:var(--font-d);font-size:.95rem;font-weight:700;color:var(--white);line-height:1.15;}
+.sb-brand-name span{color:var(--red);}
+.sb-tagline{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:.14em;text-transform:uppercase;margin-top:2px;}
+.sb-nav{padding:.75rem 0;flex:1;}
+.sb-section-lbl{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.875rem 1rem .35rem;}
+.sb-item{display:flex;align-items:center;gap:.625rem;padding:.625rem 1rem;width:100%;background:none;border:none;color:rgba(255,255,255,.5);font-size:13px;font-weight:400;cursor:pointer;text-align:left;position:relative;transition:color .18s,background .18s;}
+.sb-item:hover{color:var(--white);background:rgba(255,255,255,.05);}
+.sb-item.active{color:var(--white);background:rgba(204,28,28,.15);}
+.sb-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--red);border-radius:0 2px 2px 0;}
+.sb-icon{font-size:1rem;width:18px;text-align:center;flex-shrink:0;}
+.sb-footer{padding:.875rem 1rem;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;font-size:11px;color:rgba(255,255,255,.35);line-height:1.7;}
+.sb-footer strong{color:var(--red);display:block;margin-bottom:2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{height:var(--nav-h);background:var(--white);border-bottom:1px solid var(--grey-rule);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;position:sticky;top:0;z-index:100;flex-shrink:0;}
+.topbar-title{font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--black);flex:1;}
+.topbar-search{display:flex;align-items:center;background:var(--grey-pale);border:1px solid var(--grey-rule);border-radius:var(--radius);padding:0 .75rem;gap:.4rem;width:210px;transition:border-color .2s;}
+.topbar-search:focus-within{border-color:var(--red);}
+.topbar-search input{background:none;border:none;outline:none;color:var(--charcoal);font-size:13px;padding:.45rem 0;width:100%;}
+.topbar-search input::placeholder{color:var(--grey-lt);}
+.topbar-btn{background:none;border:1px solid var(--grey-rule);border-radius:var(--radius);color:var(--grey-mid);padding:.4rem .75rem;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:.35rem;transition:border-color .18s,color .18s;}
+.topbar-btn:hover{border-color:var(--red);color:var(--red);}
+.menu-toggle{display:none;background:none;border:none;font-size:1.25rem;color:var(--black);padding:.25rem;}
+
+/* PAGES */
+.page{display:none;padding:1.75rem 1.5rem 4rem;flex:1;animation:fadeUp .25s ease both;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* PAGE HEADER */
+.ph{margin-bottom:1.5rem;}
+.ph-ey{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem;}
+.ph-title{font-family:var(--font-d);font-size:clamp(1.5rem,3vw,2rem);font-weight:900;color:var(--black);margin-bottom:.25rem;line-height:1.1;}
+.ph-sub{font-size:13px;color:var(--grey-mid);}
+.ph-rule{width:40px;height:3px;background:var(--red);margin:.5rem 0 1rem;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.card-red-left{border-left:3px solid var(--red);}
+.card-hdr{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:.875rem;padding-bottom:.625rem;border-bottom:1px solid var(--grey-rule);}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.875rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);padding:1.25rem;transition:box-shadow .2s,border-color .2s;}
+.stat-card:hover{box-shadow:var(--shadow-md);border-color:var(--red-border);}
+.stat-lbl{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--grey-mid);margin-bottom:.4rem;}
+.stat-val{font-family:var(--font-d);font-size:2rem;font-weight:900;color:var(--black);line-height:1;}
+.stat-sub{font-size:12px;color:var(--green);margin-top:.25rem;}
+
+/* HERO BANNER */
+.hero-banner{background:var(--black);color:var(--white);border-radius:var(--radius-xl);padding:2.25rem;margin-bottom:1.5rem;position:relative;overflow:hidden;border-left:4px solid var(--red);}
+.hero-banner::before{content:'THRIVE';font-family:var(--font-d);font-size:clamp(80px,14vw,160px);color:rgba(204,28,28,.05);position:absolute;right:-10px;top:50%;transform:translateY(-50%);line-height:1;pointer-events:none;white-space:nowrap;font-weight:900;}
+.hb-ey{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:.4rem;}
+.hb-title{font-family:var(--font-d);font-size:clamp(1.75rem,4vw,2.75rem);font-weight:900;color:var(--white);line-height:1.05;margin-bottom:.6rem;}
+.hb-title em{color:var(--red);font-style:normal;}
+.hb-sub{font-size:14px;color:rgba(255,255,255,.65);line-height:1.7;max-width:500px;margin-bottom:1.25rem;}
+.hb-actions{display:flex;gap:.75rem;flex-wrap:wrap;}
+
+/* QUICK ACTIONS */
+.qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.875rem;margin-bottom:1.5rem;}
+.qa-card{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;cursor:pointer;transition:all .2s;}
+.qa-card:hover{border-color:var(--red);box-shadow:var(--shadow-red);transform:translateY(-2px);}
+.qa-icon{font-size:1.6rem;margin-bottom:.4rem;}
+.qa-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-dk);}
+
+/* ACTIVITY */
+.activity-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--grey-rule);}
+.activity-item:last-child{border-bottom:none;}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.act-text{font-size:13px;color:var(--grey-dk);flex:1;line-height:1.4;}
+.act-time{font-size:11px;color:var(--grey-lt);white-space:nowrap;}
+
+/* PRICE LIST TABLES */
+.car-block{border:1px solid var(--grey-rule);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem;}
+.cbhdr{background:var(--grey-pale);padding:.875rem 1.25rem;display:flex;align-items:center;gap:.75rem;border-bottom:1px solid var(--grey-rule);}
+.cbicon{font-size:1.4rem;}
+.cbname{font-family:var(--font-d);font-size:.95rem;font-weight:700;color:var(--black);}
+.cbeg{font-size:11px;color:var(--grey-mid);margin-top:2px;}
+.ptbl{width:100%;border-collapse:collapse;}
+.ptbl th{background:var(--black);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);padding:8px 12px;text-align:left;}
+.ptbl td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--grey-rule);vertical-align:top;line-height:1.5;}
+.ptbl tr:last-child td{border-bottom:none;}
+.ptbl tr.shade td{background:var(--cream);}
+.pname{font-weight:700;color:var(--black);}
+.pprice{font-family:var(--font-d);font-weight:900;font-size:15px;color:var(--red);white-space:nowrap;}
+.ppts{font-weight:700;color:var(--gold);font-size:12px;white-space:nowrap;}
+.pdur{font-size:11px;color:var(--green);white-space:nowrap;}
+.pdesc{font-size:12px;color:var(--grey-dk);}
+.specialist-block .cbhdr{background:var(--black);}
+.specialist-block .cbname{color:var(--white);}
+.specialist-block .cbeg{color:rgba(255,255,255,.5);}
+.specialist-notice{background:var(--gold-pale);border:1px solid rgba(139,105,20,.2);border-left:3px solid var(--gold);padding:.75rem 1.25rem;font-size:13px;color:var(--gold);line-height:1.6;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.25rem;border-radius:var(--radius);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:none;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.btn-red{background:var(--red);color:var(--white);}
+.btn-red:hover{background:var(--red-dk);transform:translateY(-1px);box-shadow:var(--shadow-red);}
+.btn-red:disabled{background:var(--grey-lt);cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-black{background:var(--black);color:var(--white);}
+.btn-black:hover{background:var(--charcoal);}
+.btn-outline{background:transparent;color:var(--grey-mid);border:1px solid var(--grey-rule);}
+.btn-outline:hover{border-color:var(--red);color:var(--red);}
+.btn-wa{background:#25D366;color:var(--white);}
+.btn-wa:hover{background:#1DA851;}
+.btn-gold{background:var(--gold);color:var(--white);}
+.btn-full{width:100%;justify-content:center;}
+.btn-lg{padding:.8rem 1.5rem;font-size:13px;}
+.btn-sm{padding:.4rem .875rem;font-size:11px;}
+
+/* FORMS */
+.fg{margin-bottom:.875rem;}
+.fg label{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-mid);margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--white);border:1px solid #DDD;border-radius:var(--radius);padding:.65rem .875rem;color:var(--charcoal);font-size:14px;outline:none;transition:border-color .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red);}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--grey-lt);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;}
+
+/* BOOKING LAYOUT */
+.bk-layout{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;}
+.bk-sticky{position:sticky;top:calc(var(--nav-h) + 1.25rem);}
+
+/* CAR TYPE BUTTONS */
+.car-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;}
+.cbtn{background:var(--white);border:1.5px solid var(--grey-rule);border-radius:var(--radius);padding:.65rem .4rem;cursor:pointer;text-align:center;transition:all .18s;}
+.cbtn:hover{border-color:rgba(204,28,28,.4);}
+.cbtn.sel{border-color:var(--red);background:var(--red-pale);}
+.cbtn .ci{font-size:1.2rem;margin-bottom:3px;}
+.cbtn .cn{font-size:11px;font-weight:700;color:var(--black);line-height:1.2;}
+.cbtn .ce{font-size:10px;color:var(--grey-lt);margin-top:2px;}
+
+/* PACKAGE BUTTONS */
+.pkg-list{display:flex;flex-direction:column;gap:.4rem;}
+.pbtn{background:var(--white);border:1.5px solid var(--grey-rule);border-radius:var(--radius);padding:.75rem .875rem;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;transition:all .18s;}
+.pbtn:hover{border-color:rgba(204,28,28,.4);}
+.pbtn.sel{border-color:var(--red);background:var(--red-pale);}
+.pn{font-weight:700;font-size:14px;color:var(--black);}
+.pd{font-size:11px;color:var(--grey-mid);margin-top:2px;line-height:1.4;}
+.pdur-sm{font-size:11px;color:var(--green);margin-top:3px;}
+.ppts-sm{font-size:11px;color:var(--gold);margin-top:2px;}
+.pp{font-family:var(--font-d);font-size:1.1rem;font-weight:900;color:var(--red);white-space:nowrap;flex-shrink:0;}
+
+/* ADDON GRID */
+.addon-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.abtn{background:var(--white);border:1.5px solid var(--grey-rule);border-radius:var(--radius);padding:.75rem;cursor:pointer;transition:all .18s;position:relative;}
+.abtn:hover{border-color:rgba(204,28,28,.4);}
+.abtn.sel{border-color:var(--red);background:var(--red-pale);}
+.abtn.sel::after{content:"\2713";position:absolute;top:6px;right:8px;font-size:11px;color:var(--red);font-weight:700;}
+.abtn.spec-btn{border-style:dashed;border-color:rgba(139,105,20,.3);background:var(--gold-pale);}
+.abtn.spec-btn:hover{border-color:var(--gold);}
+.abtn.spec-btn.sel{border-color:var(--gold);background:rgba(139,105,20,.08);}
+.abtn.spec-btn.sel::after{color:var(--gold);}
+.abn{font-size:12px;font-weight:700;color:var(--black);line-height:1.3;}
+.abp{font-size:12px;color:var(--red);font-weight:700;margin-top:2px;}
+.abp-g{font-size:12px;color:var(--gold);font-weight:700;margin-top:2px;}
+.abpts{font-size:10px;color:var(--gold);margin-top:1px;}
+.abdesc{font-size:11px;color:var(--grey-mid);margin-top:3px;line-height:1.4;}
+.abicon{font-size:1rem;margin-bottom:2px;}
+.spec-tag{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:rgba(139,105,20,.1);border:1px solid rgba(139,105,20,.2);padding:1px 5px;border-radius:4px;display:inline-block;margin-bottom:3px;}
+
+/* LIVE RECEIPT */
+.rcpt{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-md);}
+.rcpt-hdr{background:var(--black);padding:1.1rem;text-align:center;border-bottom:2px solid var(--red);}
+.rcpt-name{font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--white);}
+.rcpt-name span{color:var(--red);}
+.rcpt-sl{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.16em;text-transform:uppercase;margin-top:2px;}
+.rcpt-body{padding:1.1rem;}
+.rcpt-ref{font-size:10px;color:var(--grey-mid);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem;padding-bottom:.625rem;border-bottom:1px dashed var(--grey-rule);}
+.rcpt-sec-lbl{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-lt);margin-bottom:.35rem;}
+.rcpt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.4rem;padding:3px 0;font-size:12px;border-bottom:1px solid rgba(0,0,0,.04);}
+.rcpt-row:last-child{border-bottom:none;}
+.rcpt-rn{color:var(--grey-dk);flex:1;line-height:1.4;}
+.rcpt-rp{color:var(--black);font-weight:600;white-space:nowrap;}
+.rcpt-div{height:1px;background:var(--grey-rule);margin:.625rem 0;}
+.rcpt-line{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--grey-mid);}
+.rcpt-line.grn{color:var(--green);}
+.rcpt-line.gld{color:var(--gold);}
+.rcpt-total{display:flex;justify-content:space-between;font-family:var(--font-d);font-size:1.2rem;font-weight:900;color:var(--black);padding:.5rem 0;margin-top:.35rem;border-top:2px solid var(--red);}
+.rcpt-total .rtl{color:var(--red);}
+.rcpt-empty{text-align:center;padding:1.5rem 1rem;color:var(--grey-lt);font-size:13px;line-height:1.8;}
+.rcpt-ftr{background:var(--grey-pale);border-top:1px solid var(--grey-rule);padding:.75rem 1.1rem;font-size:11px;color:var(--grey-mid);text-align:center;line-height:1.7;}
+.rcpt-ftr strong{color:var(--red);}
+.rcpt-actions{padding:.875rem 1.1rem;display:flex;flex-direction:column;gap:.4rem;background:var(--grey-pale);border-top:1px solid var(--grey-rule);}
+.locres{border-radius:var(--radius);padding:.55rem .75rem;font-size:12px;display:none;margin-top:.5rem;}
+.lok{display:block!important;background:var(--green-pale);border:1px solid rgba(21,128,61,.25);color:var(--green);}
+.lerr{display:block!important;background:var(--red-pale);border:1px solid var(--red-border);color:var(--red);}
+
+/* RETAINER */
+.plans-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.plan-card{background:var(--white);border:1.5px solid var(--grey-rule);border-radius:var(--radius-xl);overflow:hidden;cursor:pointer;transition:all .22s;position:relative;}
+.plan-card:hover{border-color:rgba(204,28,28,.4);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.plan-card.sel{transform:translateY(-3px);box-shadow:var(--shadow-red);}
+.plan-badge-pill{position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:8px;font-size:9px;font-weight:700;letter-spacing:.08em;}
+.plan-hdr{padding:1.25rem 1.25rem .875rem;}
+.plan-icon{font-size:1.5rem;margin-bottom:.4rem;}
+.plan-name{font-family:var(--font-d);font-size:1.05rem;font-weight:900;color:var(--black);margin-bottom:.2rem;}
+.plan-tag{font-size:12px;color:var(--grey-mid);margin-bottom:.5rem;}
+.plan-freq{font-size:10px;padding:2px 8px;border-radius:8px;display:inline-block;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.625rem;background:var(--red-pale);color:var(--red);border:1px solid var(--red-border);}
+.plan-pricing{background:var(--grey-pale);padding:.875rem 1.25rem;border-top:1px solid var(--grey-rule);border-bottom:1px solid var(--grey-rule);}
+.plan-pr-row{display:flex;justify-content:space-between;align-items:flex-end;gap:.5rem;}
+.plan-reg{font-size:11px;color:var(--grey-lt);text-decoration:line-through;margin-bottom:2px;}
+.plan-ret-lbl{font-size:10px;color:var(--grey-mid);letter-spacing:.08em;text-transform:uppercase;}
+.plan-ret-price{font-family:var(--font-d);font-size:1.4rem;font-weight:900;line-height:1;}
+.plan-ret-mo{font-size:11px;color:var(--grey-mid);}
+.plan-addon-badge{font-size:10px;margin-top:4px;padding:2px 6px;border-radius:5px;display:inline-block;font-weight:700;background:rgba(139,105,20,.1);color:var(--gold);border:1px solid rgba(139,105,20,.2);}
+.plan-save-block{text-align:right;}
+.plan-save-lbl{font-size:10px;color:var(--green);letter-spacing:.08em;text-transform:uppercase;}
+.plan-save-mo{font-family:var(--font-d);font-size:1rem;font-weight:900;color:var(--green);}
+.plan-save-ann{font-size:10px;color:rgba(21,128,61,.6);margin-top:1px;}
+.plan-save-pct{font-size:11px;color:var(--green);font-weight:700;margin-top:2px;}
+.plan-inc{padding:.875rem 1.25rem 1.25rem;}
+.plan-inc-title{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-lt);margin-bottom:.5rem;}
+.plan-inc-list{list-style:none;}
+.plan-inc-list li{font-size:12px;color:var(--grey-dk);display:flex;gap:.4rem;line-height:1.5;padding:2px 0;border-bottom:1px solid rgba(0,0,0,.04);}
+.plan-inc-list li:last-child{border-bottom:none;}
+.plan-inc-list li::before{content:"\2713";font-weight:700;flex-shrink:0;font-size:11px;margin-top:1px;}
+.plan-sel-btn{display:block;width:calc(100% - 2.5rem);margin:0 1.25rem 1.25rem;padding:.65rem;border:none;border-radius:var(--radius);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--white);}
+.rsb{background:var(--grey-pale);border:1px solid var(--grey-rule);border-left:3px solid var(--red);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.rsb-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:.875rem;}
+.rsb-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.05);}
+.rsb-row:last-child{border-bottom:none;}
+.rsb-lbl{color:var(--grey-mid);}
+.rsb-val{color:var(--black);font-weight:600;}
+.rsb-total{display:flex;justify-content:space-between;font-family:var(--font-d);font-size:1.2rem;font-weight:900;padding-top:.625rem;margin-top:.4rem;border-top:2px solid var(--red);}
+.rsb-total span:first-child{color:var(--red);}
+.rsb-saving{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.75rem;padding:.75rem;background:var(--green-pale);border:1px solid rgba(21,128,61,.15);border-radius:var(--radius);}
+.rsb-si{font-size:12px;color:var(--grey-dk);}
+.rsb-si strong{color:var(--green);font-size:13px;display:block;font-family:var(--font-d);}
+
+/* DISTANCE */
+.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;}
+.dist-res{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);padding:1.25rem;}
+.dr{display:flex;justify-content:space-between;font-size:13px;color:var(--charcoal);padding:5px 0;border-bottom:1px solid rgba(0,0,0,.04);}
+.dr:last-child{border-bottom:none;}
+.dl{color:var(--grey-mid);}
+.dtot{display:flex;justify-content:space-between;font-family:var(--font-d);font-size:1.2rem;font-weight:900;padding-top:.625rem;margin-top:.25rem;border-top:2px solid var(--red);}
+.dtl{color:var(--red);}
+.ztbl{width:100%;border-collapse:collapse;}
+.ztbl th{background:var(--black);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);padding:8px 12px;text-align:left;}
+.ztbl td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--grey-rule);color:var(--grey-dk);}
+.ztbl tr:nth-child(even) td{background:var(--cream);}
+.zb{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.zf{background:var(--green-pale);color:var(--green);border:1px solid rgba(21,128,61,.2);}
+.zl{background:var(--gold-pale);color:var(--gold);border:1px solid rgba(139,105,20,.2);}
+.zh{background:var(--red-pale);color:var(--red);border:1px solid var(--red-border);}
+
+/* LOYALTY */
+.loy-hero{background:var(--black);border-radius:var(--radius-xl);padding:2rem;text-align:center;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.loy-hero::before{content:"\2605";font-size:180px;color:rgba(139,105,20,.06);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;}
+.loy-title{font-family:var(--font-d);font-size:2rem;font-weight:900;color:var(--gold);margin-bottom:.4rem;position:relative;}
+.loy-sub{font-size:14px;color:rgba(255,255,255,.55);max-width:480px;margin:0 auto 1.25rem;line-height:1.7;position:relative;}
+.tier-pills{display:flex;justify-content:center;gap:.875rem;flex-wrap:wrap;position:relative;}
+.tp{border-radius:20px;padding:.35rem 1rem;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+.tp-s{background:rgba(68,68,68,.15);color:var(--grey-dk);border:1px solid rgba(68,68,68,.2);}
+.tp-g{background:rgba(139,105,20,.12);color:var(--gold);border:1px solid rgba(139,105,20,.25);}
+.tp-e{background:rgba(204,28,28,.12);color:var(--red);border:1px solid var(--red-border);}
+.login-card{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-xl);padding:1.75rem;max-width:400px;margin:0 auto 1.5rem;box-shadow:var(--shadow-md);}
+.login-title{font-family:var(--font-d);font-size:1.1rem;font-weight:700;color:var(--black);margin-bottom:.25rem;}
+.login-sub{font-size:13px;color:var(--grey-mid);margin-bottom:1rem;line-height:1.6;}
+.pts-hero{background:var(--gold-pale);border:1px solid rgba(139,105,20,.2);border-radius:var(--radius-xl);padding:1.5rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.pts-lbl{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem;}
+.pts-num{font-family:var(--font-d);font-size:3.5rem;font-weight:900;color:var(--gold);line-height:1;}
+.pts-sub{font-size:13px;color:var(--grey-mid);margin-top:.2rem;}
+.ptb-icon{font-size:2.25rem;}
+.ptb-name{font-family:var(--font-d);font-size:.95rem;font-weight:700;text-align:right;}
+.ptb-sub{font-size:11px;color:var(--grey-mid);text-align:right;}
+.prog-wrap{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);padding:1.1rem;margin-bottom:1.25rem;}
+.prog-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-mid);margin-bottom:.6rem;}
+.prog-bg{height:9px;background:var(--grey-rule);border-radius:5px;overflow:hidden;margin-bottom:.35rem;}
+.prog-fill{height:100%;border-radius:5px;transition:width .6s ease;background:linear-gradient(90deg,var(--gold),#D4A017);}
+.prog-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--grey-lt);}
+.prog-next{font-size:13px;color:var(--gold);margin-top:.4rem;}
+.tier-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.875rem;margin-bottom:1.25rem;}
+.tc{border-radius:var(--radius-lg);padding:1.1rem;border:1.5px solid;}
+.tc.cur{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.tc-s{border-color:rgba(68,68,68,.2);background:rgba(68,68,68,.04);}
+.tc-g{border-color:rgba(139,105,20,.3);background:var(--gold-pale);}
+.tc-e{border-color:var(--red-border);background:var(--red-pale);}
+.tc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.tc-name{font-family:var(--font-d);font-size:.95rem;font-weight:700;margin-bottom:.2rem;}
+.tc-s .tc-name{color:var(--grey-dk);}
+.tc-g .tc-name{color:var(--gold);}
+.tc-e .tc-name{color:var(--red);}
+.tc-req{font-size:11px;color:var(--grey-lt);margin-bottom:.6rem;}
+.tc-cur-badge{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:6px;display:inline-block;margin-bottom:.4rem;color:var(--white);}
+.tc-perks{list-style:none;}
+.tc-perks li{font-size:12px;padding:3px 0;display:flex;gap:.35rem;line-height:1.4;border-bottom:1px solid rgba(0,0,0,.05);}
+.tc-perks li:last-child{border-bottom:none;}
+.tc-s .tc-perks li::before{content:"\2713";color:var(--grey-dk);font-weight:700;font-size:11px;flex-shrink:0;}
+.tc-g .tc-perks li::before{content:"\2713";color:var(--gold);font-weight:700;font-size:11px;flex-shrink:0;}
+.tc-e .tc-perks li::before{content:"\2713";color:var(--red);font-weight:700;font-size:11px;flex-shrink:0;}
+.rdm-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem;}
+.rdm-card{background:var(--white);border:1px solid var(--grey-rule);border-radius:var(--radius-lg);padding:1.1rem;cursor:pointer;transition:all .2s;}
+.rdm-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.rdm-card.locked{opacity:.45;cursor:not-allowed;}
+.rdm-card.locked:hover{transform:none;border-color:var(--grey-rule);box-shadow:none;}
+.rc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.rc-title{font-family:var(--font-d);font-size:.9rem;font-weight:700;color:var(--black);margin-bottom:.2rem;}
+.rc-pts{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:.4rem;}
+.rc-desc{font-size:12px;color:var(--grey-mid);line-height:1.5;}
+.rc-lock{font-size:11px;color:var(--red);margin-top:.4rem;}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--grey-rule);}
+.hist-item:last-child{border-bottom:none;}
+.hi-service{font-size:13px;font-weight:600;color:var(--black);}
+.hi-date{font-size:11px;color:var(--grey-lt);margin-top:2px;}
+.hi-pts{font-family:var(--font-d);font-weight:900;color:var(--gold);}
+
+/* CLIENTS */
+.client-row{display:flex;align-items:center;gap:.875rem;padding:.875rem 0;border-bottom:1px solid var(--grey-rule);}
+.client-row:last-child{border-bottom:none;}
+.client-av{width:38px;height:38px;border-radius:50%;background:var(--red-pale);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:700;color:var(--red);font-size:13px;flex-shrink:0;}
+.client-name{font-size:14px;font-weight:700;color:var(--black);}
+.client-phone{font-size:12px;color:var(--grey-mid);margin-top:1px;}
+.client-pts{font-family:var(--font-d);font-weight:900;color:var(--gold);font-size:14px;}
+.client-actions{display:flex;gap:.4rem;margin-left:auto;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.badge-red{background:var(--red-pale);color:var(--red);border:1px solid var(--red-border);}
+.badge-gold{background:var(--gold-pale);color:var(--gold);border:1px solid rgba(139,105,20,.2);}
+.badge-grey{background:var(--grey-pale);color:var(--grey-mid);border:1px solid var(--grey-rule);}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(3px);}
+.modal-ov.open{display:flex;}
+.modal-box{background:var(--white);border-radius:var(--radius-xl);padding:1.75rem;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;animation:fadeUp .22s ease;box-shadow:var(--shadow-lg);scrollbar-width:none;}
+.modal-box::-webkit-scrollbar{display:none;}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.modal-title{font-family:var(--font-d);font-size:1.1rem;font-weight:700;color:var(--black);}
+.modal-close{background:none;border:1px solid var(--grey-rule);border-radius:var(--radius);color:var(--grey-mid);padding:.3rem .6rem;font-size:1rem;transition:all .18s;}
+.modal-close:hover{border-color:var(--red);color:var(--red);}
+.modal-actions{display:flex;gap:.625rem;margin-top:1.25rem;flex-wrap:wrap;}
+.modal-actions .btn{flex:1;}
+
+/* RECEIPT PAPER */
+.rp-brand{text-align:center;margin-bottom:1rem;padding-bottom:.875rem;border-bottom:2px solid var(--grey-rule);}
+.rp-name{font-family:var(--font-d);font-size:1.1rem;font-weight:900;color:var(--black);}
+.rp-name span{color:var(--red);}
+.rp-sl{font-size:10px;color:var(--grey-lt);letter-spacing:.16em;text-transform:uppercase;margin-top:2px;}
+.rp-ref{font-size:11px;color:var(--grey-lt);margin:.75rem 0;}
+.rp-sec{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-lt);margin-bottom:.35rem;}
+.rp-row{display:flex;justify-content:space-between;font-size:13px;color:var(--charcoal);padding:4px 0;border-bottom:1px solid var(--grey-rule);}
+.rp-row:last-child{border-bottom:none;}
+.rp-div{height:1px;background:var(--grey-rule);margin:.625rem 0;}
+.rp-total{display:flex;justify-content:space-between;font-family:var(--font-d);font-size:1.2rem;font-weight:900;color:var(--black);padding:.4rem 0;border-top:2px solid var(--red);margin-top:.4rem;}
+.rp-total span:first-child{color:var(--red);}
+.rp-pts{display:flex;justify-content:space-between;font-size:13px;color:var(--gold);padding:3px 0;}
+.rp-ftr{margin-top:.875rem;padding-top:.75rem;border-top:1px solid var(--grey-rule);font-size:11px;color:var(--grey-mid);text-align:center;line-height:1.7;}
+.rp-ftr strong{color:var(--red);}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:1.25rem;right:1.25rem;z-index:1000;display:flex;flex-direction:column;gap:.4rem;pointer-events:none;}
+.toast{background:var(--white);border:1px solid var(--grey-rule);border-left:3px solid var(--red);border-radius:var(--radius);padding:.75rem 1.1rem;font-size:13px;color:var(--charcoal);min-width:240px;box-shadow:var(--shadow-lg);animation:toastIn .28s ease,toastOut .28s ease 2.8s forwards;pointer-events:all;display:flex;align-items:center;gap:.6rem;}
+.toast.ok{border-left-color:var(--green);}
+.toast.gold{border-left-color:var(--gold);}
+.toast-icon{font-size:.95rem;flex-shrink:0;}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+@keyframes toastOut{from{opacity:1;}to{opacity:0;}}
+
+/* SIDEBAR OVERLAY */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:299;}
+
+/* RESPONSIVE */
+@media(max-width:900px){.bk-layout{grid-template-columns:1fr;}.bk-sticky{position:static;}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);width:260px;}
+  .sidebar.open{transform:translateX(0);}
+  .sb-overlay{display:block;}
+  .main{margin-left:0;}
+  .menu-toggle{display:block;}
+  .topbar{padding:0 1rem;}
+  .topbar-search{width:140px;}
+  .page{padding:1.25rem 1rem 3rem;}
+  .car-grid{grid-template-columns:repeat(2,1fr);}
+  .plans-grid{grid-template-columns:1fr;}
+  .tier-cards{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){.topbar-search{display:none;}.addon-grid{grid-template-columns:1fr;}.rdm-grid{grid-template-columns:1fr;}}
+@media print{
+  body>*:not(.modal-ov){display:none!important;}
+  .modal-ov{display:flex!important;position:static!important;background:none!important;}
+  .modal-box{box-shadow:none!important;}
+  .modal-actions{display:none!important;}
+}
+</style>
+</head>
+<body>
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="sb-overlay" id="sbOverlay"></div>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAGkASwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4zJ7DpSUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQADg5pfl75pKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACitnRPC+u6xhrLT5WiP/LVxsT/vo8flXb6L8LUG2TWNRLHvFbD/ANmP9BXPVxVKl8Uj2cBw/mGPs6NN27vRfe9/lc8wAJIAGSeldDo3gvxHqiiSHT3hiPSS4Plg/TPJ/AV7Lo3h3RdIA+wadDG4/wCWjDc//fR5/KtU88mvNq5q9qcfvPtcB4fxXvYurfyj/m/8jxG9+Hfie2jLpbQ3OOohmBP5HBrl7y0ubOYw3dvLBIOqSIVP5GvpWoL6ys7+Hyb61huY/wC7KgYfhnpU081mvjVzoxvAGGmr4ao4vz1X4Wa/E+a6K9j1r4aaNd7n0+aawkPRf9ZH+R5H51w+t+APEWm7njthfQjnfbHcce69f0r0aWOo1NnZ+Z8Xj+FczwV3KnzR7x1/4P3o5SinSRvG7RyIyOpwVYYI/Cm11nzrVgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiprS1ubuYQ2sEs8p6JGhYn8BXYaJ8Ntcvdr3zRafEf+eh3Sf98j+pFZVK1OkrzdjuwWWYvHS5cPTcvTb5vZHE1f0nR9U1WTy9OsZ7k9yi/KPqegr2DRPh/4e07a80D38w/iuD8v4KOPzzXVRRxxRrFEiRxr0VFAA/AV51XNYrSmrn2uX8AVp2li6iiuy1f37L8TyvRPhdey7ZNXvo7Ze8cI3v8An0H612+i+D/D2k7Wt9PSWUf8tbj942fbPA/AV0FYWteLfD+kblutQjeUf8sof3j/AKcD8SK8+WJxGIdk36I+vw+SZPk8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" alt="THRIVE">
+    <div>
+      <div class="sb-brand-name"><span>THRIVE</span> Auto Detailing</div>
+      <div class="sb-tagline">Driven by Detail</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section-lbl">Main</div>
+    <button class="sb-item active" data-page="pg-dashboard"><span class="sb-icon">🏠</span><span>Dashboard</span></button>
+    <button class="sb-item" data-page="pg-prices"><span class="sb-icon">💰</span><span>Price List</span></button>
+    <button class="sb-item" data-page="pg-booking"><span class="sb-icon">📋</span><span>Book &amp; Receipt</span></button>
+    <div class="sb-section-lbl">Plans &amp; Loyalty</div>
+    <button class="sb-item" data-page="pg-retainer"><span class="sb-icon">📅</span><span>Retainer Plans</span></button>
+    <button class="sb-item" data-page="pg-loyalty"><span class="sb-icon">⭐</span><span>Loyalty Club</span></button>
+    <div class="sb-section-lbl">Tools</div>
+    <button class="sb-item" data-page="pg-distance"><span class="sb-icon">📍</span><span>Distance Calc</span></button>
+    <button class="sb-item" data-page="pg-clients"><span class="sb-icon">👥</span><span>Clients</span></button>
+  </nav>
+  <div class="sb-footer">
+    <strong>Contact</strong>
+    0553 526 785 · 0504 345 296<br>
+    WhatsApp &amp; Calls · Ofankor, Accra<br>
+    Thrive Group of Companies
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <button class="menu-toggle">&#9776;</button>
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-search">
+      <span>&#128269;</span>
+      <input type="text" placeholder="Search..." id="topSearchInput" onkeydown="if(event.key==='Enter')handleSearch(this.value)">
+    </div>
+    <button class="topbar-btn" data-action="new-booking">+ New Booking</button>
+    <button class="topbar-btn" onclick="window.open('https://wa.me/233553526785','_blank')">&#128172; WhatsApp</button>
+  </div>
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page active" id="pg-dashboard">
+    <div class="hero-banner">
+      <div class="hb-ey">THRIVE Auto Detailing — Business System v5</div>
+      <h1 class="hb-title">Mobile Detailing.<br>Premium <em>Systems.</em></h1>
+      <p class="hb-sub">Accra's most complete mobile auto detailing operation. From express washes to ceramic coatings, leather re-upholstery to full body respray — all THRIVE-managed, quality-guaranteed.</p>
+      <div class="hb-actions">
+        <button class="btn btn-red btn-lg" onclick="goPageById('pg-booking')">+ New Booking</button>
+        <button class="btn btn-outline btn-lg" style="color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.3);" onclick="goPageById('pg-prices')">View Price List</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-lbl">Total Services</div><div class="stat-val">24</div><div class="stat-sub">&#8593; 6 this week</div></div>
+      <div class="stat-card"><div class="stat-lbl">Active Clients</div><div class="stat-val" id="dash-clients">4</div><div class="stat-sub">&#8593; 2 this month</div></div>
+      <div class="stat-card"><div class="stat-lbl">Loyalty Points</div><div class="stat-val" id="dash-pts">2,550</div><div class="stat-sub">Across all accounts</div></div>
+      <div class="stat-card"><div class="stat-lbl">Retainer Clients</div><div class="stat-val">2</div><div class="stat-sub">GHS 980/mo recurring</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="card">
+        <div class="card-hdr">Quick Actions</div>
+        <div class="qa-grid">
+          <div class="qa-card" data-page="pg-booking"><div class="qa-icon">📋</div><div class="qa-lbl">Book Service</div></div>
+          <div class="qa-card" data-page="pg-retainer"><div class="qa-icon">📅</div><div class="qa-lbl">Retainer Plan</div></div>
+          <div class="qa-card" data-page="pg-loyalty"><div class="qa-icon">⭐</div><div class="qa-lbl">Loyalty Club</div></div>
+          <div class="qa-card" data-page="pg-distance"><div class="qa-icon">📍</div><div class="qa-lbl">Calc Travel</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">Recent Activity</div>
+        <div class="activity-item"><span class="act-dot" style="background:var(--green)"></span><span class="act-text">Full Thrive Treatment — DNA Attoh · Prado</span><span class="act-time">Today</span></div>
+        <div class="activity-item"><span class="act-dot" style="background:var(--red)"></span><span class="act-text">Standard Detail — Kwame Mensah · RAV4</span><span class="act-time">Yesterday</span></div>
+        <div class="activity-item"><span class="act-dot" style="background:var(--gold)"></span><span class="act-text">Ceramic Coating — Ama Boateng · Corolla</span><span class="act-time">2 days ago</span></div>
+        <div class="activity-item"><span class="act-dot" style="background:var(--blue)"></span><span class="act-text">Leather Re-Upholstery enquiry — New client</span><span class="act-time">3 days ago</span></div>
+        <div class="activity-item"><span class="act-dot" style="background:var(--green)"></span><span class="act-text">Express Wash x4 — Corporate Fleet client</span><span class="act-time">4 days ago</span></div>
+      </div>
+    </div>
+    <div class="card card-red-left" style="margin-top:1rem;border-left-color:var(--gold);">
+      <div class="card-hdr" style="color:var(--gold);">&#127942; New Specialist Services Now Available</div>
+      <div style="font-size:13px;color:var(--grey-dk);line-height:1.7;">
+        THRIVE now offers <strong>Leather Re-Upholstery</strong>, <strong>Auto Spray &amp; Body Works</strong>, and <strong>Seat Removal</strong> through our certified specialist partners — all quality-managed by THRIVE from start to finish. Clients deal only with us.
+        <br><br>
+        <button class="btn btn-gold btn-sm" onclick="goPageById('pg-prices')">View All Services &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: PRICE LIST -->
+  <div class="page" id="pg-prices">
+    <div class="ph">
+      <div class="ph-ey">THRIVE Auto Detailing</div>
+      <h2 class="ph-title">Full Service Price List</h2>
+      <div class="ph-rule"></div>
+      <p class="ph-sub">All services mobile — we come to you. Travel: free within 3km of Ofankor Barrier, then GHS 5/km. MoMo or Bank Transfer. Every service earns Loyalty Points &#11088;</p>
+    </div>
+    <div class="card card-red-left" style="margin-bottom:1.5rem;">
+      <strong style="color:var(--red);">Pricing updated May 2026.</strong> Packages repositioned to reflect quality, mobile convenience and professional standard. Specialist services are THRIVE-supervised partner work — you deal only with us.
+    </div>
+    <div class="car-block"><div class="cbhdr"><span class="cbicon">🚗</span><div><div class="cbname">Saloon / Sedan</div><div class="cbeg">Toyota Corolla, Hyundai, Honda Civic, Nissan Sentra etc.</div></div></div><table class="ptbl"><thead><tr><th>Package</th><th>Price</th><th>Points</th><th>Duration</th><th>Includes</th></tr></thead><tbody><tr><td class="pname">🚿 Express Wash</td><td class="pprice">GHS 100</td><td class="ppts">+10 pts</td><td class="pdur">⏱ 45 min</td><td class="pdesc">Exterior hand wash · tyre shine · window wipe · quick interior vacuum</td></tr><tr class="shade"><td class="pname">✨ Standard Detail</td><td class="pprice">GHS 260</td><td class="ppts">+25 pts</td><td class="pdur">⏱ 1.5 hrs</td><td class="pdesc">Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows</td></tr><tr><td class="pname">💎 Premium Detail</td><td class="pprice">GHS 480</td><td class="ppts">+50 pts</td><td class="pdur">⏱ 2.5 hrs</td><td class="pdesc">Standard + hand wax · leather conditioning · engine bay · odour neutraliser</td></tr><tr class="shade"><td class="pname">👑 Full Thrive Treatment</td><td class="pprice">GHS 700</td><td class="ppts">+100 pts</td><td class="pdur">⏱ 3.5 hrs</td><td class="pdesc">Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot</td></tr></tbody></table></div><div class="car-block"><div class="cbhdr"><span class="cbicon">🚙</span><div><div class="cbname">Compact SUV</div><div class="cbeg">Toyota RAV4, Honda CRV, Hyundai Tucson, Kia Sportage etc.</div></div></div><table class="ptbl"><thead><tr><th>Package</th><th>Price</th><th>Points</th><th>Duration</th><th>Includes</th></tr></thead><tbody><tr><td class="pname">🚿 Express Wash</td><td class="pprice">GHS 140</td><td class="ppts">+10 pts</td><td class="pdur">⏱ 50 min</td><td class="pdesc">Exterior hand wash · tyre shine · window wipe · quick interior vacuum</td></tr><tr class="shade"><td class="pname">✨ Standard Detail</td><td class="pprice">GHS 320</td><td class="ppts">+25 pts</td><td class="pdur">⏱ 1.75 hrs</td><td class="pdesc">Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows</td></tr><tr><td class="pname">💎 Premium Detail</td><td class="pprice">GHS 570</td><td class="ppts">+50 pts</td><td class="pdur">⏱ 2.75 hrs</td><td class="pdesc">Standard + hand wax · leather conditioning · engine bay · odour neutraliser</td></tr><tr class="shade"><td class="pname">👑 Full Thrive Treatment</td><td class="pprice">GHS 820</td><td class="ppts">+100 pts</td><td class="pdur">⏱ 4 hrs</td><td class="pdesc">Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot</td></tr></tbody></table></div><div class="car-block"><div class="cbhdr"><span class="cbicon">🚙</span><div><div class="cbname">Full-Size SUV / 4x4</div><div class="cbeg">Toyota Prado, Land Cruiser, Ford Explorer, Tahoe etc.</div></div></div><table class="ptbl"><thead><tr><th>Package</th><th>Price</th><th>Points</th><th>Duration</th><th>Includes</th></tr></thead><tbody><tr><td class="pname">🚿 Express Wash</td><td class="pprice">GHS 180</td><td class="ppts">+10 pts</td><td class="pdur">⏱ 1 hr</td><td class="pdesc">Exterior hand wash · tyre shine · window wipe · quick interior vacuum</td></tr><tr class="shade"><td class="pname">✨ Standard Detail</td><td class="pprice">GHS 390</td><td class="ppts">+25 pts</td><td class="pdur">⏱ 2 hrs</td><td class="pdesc">Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows</td></tr><tr><td class="pname">💎 Premium Detail</td><td class="pprice">GHS 680</td><td class="ppts">+50 pts</td><td class="pdur">⏱ 3 hrs</td><td class="pdesc">Standard + hand wax · leather conditioning · engine bay · odour neutraliser</td></tr><tr class="shade"><td class="pname">👑 Full Thrive Treatment</td><td class="pprice">GHS 970</td><td class="ppts">+100 pts</td><td class="pdur">⏱ 4.5 hrs</td><td class="pdesc">Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot</td></tr></tbody></table></div><div class="car-block"><div class="cbhdr"><span class="cbicon">🛻</span><div><div class="cbname">Pickup Truck</div><div class="cbeg">Toyota Hilux, Ford Ranger, Nissan Navara, D-Max etc.</div></div></div><table class="ptbl"><thead><tr><th>Package</th><th>Price</th><th>Points</th><th>Duration</th><th>Includes</th></tr></thead><tbody><tr><td class="pname">🚿 Express Wash</td><td class="pprice">GHS 165</td><td class="ppts">+10 pts</td><td class="pdur">⏱ 1 hr</td><td class="pdesc">Exterior hand wash · tyre shine · window wipe · quick interior vacuum</td></tr><tr class="shade"><td class="pname">✨ Standard Detail</td><td class="pprice">GHS 360</td><td class="ppts">+25 pts</td><td class="pdur">⏱ 2 hrs</td><td class="pdesc">Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows</td></tr><tr><td class="pname">💎 Premium Detail</td><td class="pprice">GHS 640</td><td class="ppts">+50 pts</td><td class="pdur">⏱ 3 hrs</td><td class="pdesc">Standard + hand wax · leather conditioning · engine bay · odour neutraliser</td></tr><tr class="shade"><td class="pname">👑 Full Thrive Treatment</td><td class="pprice">GHS 920</td><td class="ppts">+100 pts</td><td class="pdur">⏱ 4.5 hrs</td><td class="pdesc">Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot</td></tr></tbody></table></div><div class="car-block"><div class="cbhdr"><span class="cbicon">🏎️</span><div><div class="cbname">Luxury / Executive</div><div class="cbeg">Mercedes-Benz, BMW, Range Rover, Lexus, Audi, Porsche etc.</div></div></div><table class="ptbl"><thead><tr><th>Package</th><th>Price</th><th>Points</th><th>Duration</th><th>Includes</th></tr></thead><tbody><tr><td class="pname">🚿 Express Wash</td><td class="pprice">GHS 200</td><td class="ppts">+10 pts</td><td class="pdur">⏱ 1 hr</td><td class="pdesc">Exterior hand wash · tyre shine · window wipe · quick interior vacuum</td></tr><tr class="shade"><td class="pname">✨ Standard Detail</td><td class="pprice">GHS 480</td><td class="ppts">+25 pts</td><td class="pdur">⏱ 2 hrs</td><td class="pdesc">Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows</td></tr><tr><td class="pname">💎 Premium Detail</td><td class="pprice">GHS 780</td><td class="ppts">+50 pts</td><td class="pdur">⏱ 3.5 hrs</td><td class="pdesc">Standard + hand wax · leather conditioning · engine bay · odour neutraliser</td></tr><tr class="shade"><td class="pname">👑 Full Thrive Treatment</td><td class="pprice">GHS 1150</td><td class="ppts">+100 pts</td><td class="pdur">⏱ 5 hrs</td><td class="pdesc">Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot</td></tr></tbody></table></div><div class="car-block" style="margin-top:1.5rem;"><div class="cbhdr"><span class="cbicon">⚡</span><div><div class="cbname">Premium Add-On Services</div><div class="cbeg">Add to any package · Each earns Loyalty Points</div></div></div><table class="ptbl"><thead><tr><th>Service</th><th>Price</th><th>Points</th><th>Duration</th><th>What It Is</th></tr></thead><tbody><tr><td class="pname">🔧 Engine Bay Deep Clean</td><td class="pprice">GHS 160</td><td class="ppts">+20</td><td class="pdur">⏱ 45 min</td><td class="pdesc">We degrease, rinse and dress your engine bay. Looks factory clean and prevents rust buildup.</td></tr><tr class="shade"><td class="pname">🪑 Seat Shampoo (Full Set)</td><td class="pprice">GHS 260</td><td class="ppts">+30</td><td class="pdur">⏱ 60 min</td><td class="pdesc">Deep foam clean of all seats — fabric or leather. Extracted, dried and left fresh.</td></tr><tr><td class="pname">🌀 Odour Bomb Treatment</td><td class="pprice">GHS 100</td><td class="ppts">+12</td><td class="pdur">⏱ 30 min</td><td class="pdesc">Ozone machine eliminates bad smells at the source permanently — smoke, food, pets, mildew.</td></tr><tr class="shade"><td class="pname">🛡️ Paint Sealant (6-month)</td><td class="pprice">GHS 320</td><td class="ppts">+40</td><td class="pdur">⏱ 60 min</td><td class="pdesc">Synthetic protective layer repels water, dust and UV for 6 months.</td></tr><tr><td class="pname">✨ Paint Polish & Buff</td><td class="pprice">GHS 480</td><td class="ppts">+50</td><td class="pdur">⏱ 120 min</td><td class="pdesc">Machine polisher removes light scratches, swirl marks and oxidation. Restores original deep shine.</td></tr><tr class="shade"><td class="pname">🕯️ Wax Coat</td><td class="pprice">GHS 290</td><td class="ppts">+35</td><td class="pdur">⏱ 60 min</td><td class="pdesc">Premium carnauba wax applied by hand. Deep gloss, shine and 3-month protection.</td></tr><tr><td class="pname">🧴 Leather Conditioning</td><td class="pprice">GHS 200</td><td class="ppts">+25</td><td class="pdur">⏱ 45 min</td><td class="pdesc">Cleans and feeds leather seats, dashboard and door panels. Prevents cracking and aging.</td></tr><tr class="shade"><td class="pname">💎 Ceramic Coating</td><td class="pprice">GHS 1300</td><td class="ppts">+200</td><td class="pdur">⏱ 360 min</td><td class="pdesc">Permanent liquid ceramic bonded to paint. Repels scratches, UV and chemicals for 2-5 years.</td></tr><tr><td class="pname">🧹 Stain Treatment (Seats)</td><td class="pprice">GHS 220</td><td class="ppts">+25</td><td class="pdur">⏱ 45 min</td><td class="pdesc">Targeted treatment on stubborn stains — juice, oil, ink, food. Most removed completely.</td></tr><tr class="shade"><td class="pname">🔆 Headlight Restoration</td><td class="pprice">GHS 140</td><td class="ppts">+15</td><td class="pdur">⏱ 45 min</td><td class="pdesc">Sand, polish and UV-seal cloudy headlights to crystal clear. Improves night visibility dramatically.</td></tr><tr><td class="pname">🪟 Full Glass Polish</td><td class="pprice">GHS 120</td><td class="ppts">+12</td><td class="pdur">⏱ 30 min</td><td class="pdesc">All windows polished with water-repellent coating. Rain beads off so you see clearly.</td></tr><tr class="shade"><td class="pname">🦵 Undercarriage Wash</td><td class="pprice">GHS 160</td><td class="ppts">+20</td><td class="pdur">⏱ 30 min</td><td class="pdesc">High-pressure flush of the entire underside. Removes mud, salt and rust-causing debris.</td></tr><tr><td class="pname">🛡️ Undercarriage Rust Protection</td><td class="pprice">GHS 360</td><td class="ppts">+45</td><td class="pdur">⏱ 60 min</td><td class="pdesc">Anti-rust spray coating on undercarriage. Shields metal from moisture for 12 months.</td></tr><tr class="shade"><td class="pname">🏎️ Rim Deep Detail</td><td class="pprice">GHS 140</td><td class="ppts">+15</td><td class="pdur">⏱ 30 min</td><td class="pdesc">All 4 rims decontaminated, brake dust removed and polished to a shine.</td></tr><tr><td class="pname">🪢 Tyre Dressing & Protect</td><td class="pprice">GHS 70</td><td class="ppts">+8</td><td class="pdur">⏱ 20 min</td><td class="pdesc">Premium dressing on all 4 tyres — lasting shine and UV crack protection.</td></tr><tr class="shade"><td class="pname">🌿 Interior Sanitise Spray</td><td class="pprice">GHS 85</td><td class="ppts">+8</td><td class="pdur">⏱ 20 min</td><td class="pdesc">Anti-bacterial spray on all interior surfaces. Kills germs, leaves fresh scent.</td></tr><tr><td class="pname">💼 Boot / Trunk Deep Clean</td><td class="pprice">GHS 110</td><td class="ppts">+10</td><td class="pdur">⏱ 20 min</td><td class="pdesc">Full vacuum, wipe-down and deodorise of your boot area.</td></tr></tbody></table></div><div class="car-block specialist-block" style="margin-top:1.5rem;"><div class="cbhdr specialist-hdr"><span class="cbicon">🏆</span><div><div class="cbname">Specialist Partner Services</div><div class="cbeg">Premium subcontracted work · THRIVE quality-managed start to finish · Prices on assessment for complex work</div></div></div><div class="specialist-notice">These services are performed by our certified specialist partners under full THRIVE supervision and quality control. We manage the booking, handover, inspection and sign-off. You deal only with THRIVE.</div><table class="ptbl"><thead><tr><th>Service</th><th>Price (from)</th><th>Points</th><th>Est. Duration</th><th>What It Is</th></tr></thead><tbody><tr><td class="pname">🪛 Seat Removal Service</td><td class="pprice">GHS 350</td><td class="ppts">+30</td><td class="pdur">⏱ 1 hrs</td><td class="pdesc">Professional removal and refitting of seats for deep cleaning access. Required for full re-upholstery and some shampoo work.</td></tr><tr class="shade"><td class="pname">🪡 Leather Re-Upholstery — Single Seat</td><td class="pprice">GHS 900</td><td class="ppts">+80</td><td class="pdur">⏱ 8 hrs</td><td class="pdesc">Full leather re-upholstery on one seat by our certified specialist partner. THRIVE quality-managed start to finish.</td></tr><tr><td class="pname">🪡 Leather Re-Upholstery — 2 Front Seats</td><td class="pprice">GHS 1,750</td><td class="ppts">+140</td><td class="pdur">⏱ 10 hrs</td><td class="pdesc">Full leather re-upholstery on both front seats. Premium hides, stitching to your specification.</td></tr><tr class="shade"><td class="pname">🪡 Leather Re-Upholstery — Full Interior</td><td class="pprice">GHS 5,000</td><td class="ppts">+300</td><td class="pdur">⏱ 16 hrs</td><td class="pdesc">Complete interior re-upholstery — all seats and doors in premium leather. THRIVE-supervised from removal to refitting.</td></tr><tr><td class="pname">🎨 Auto Spray — Same Colour Touch-Up</td><td class="pprice">GHS 5,500</td><td class="ppts">+350</td><td class="pdur">⏱ 24 hrs</td><td class="pdesc">Panel or full-car respray in original colour through our certified spray shop partner. THRIVE manages the handover and quality sign-off.</td></tr><tr class="shade"><td class="pname">🎨 Auto Spray — Colour Change</td><td class="pprice">GHS 9,000</td><td class="ppts">+500</td><td class="pdur">⏱ 48 hrs</td><td class="pdesc">Full colour-change respray with your choice of paint. Premium finish, THRIVE quality control throughout the entire process.</td></tr><tr><td class="pname">🔨 Body Works & Dent Repair</td><td class="pprice">GHS 2,500</td><td class="ppts">+200</td><td class="pdur">⏱ 12 hrs</td><td class="pdesc">Panel beating, dent removal and body repair through our trusted partner. Scope assessed before quoting. THRIVE supervises.</td></tr></tbody></table></div>
+  </div>
+
+  <!-- PAGE: BOOKING -->
+  <div class="page" id="pg-booking">
+    <div class="ph">
+      <div class="ph-ey">Step by Step</div>
+      <h2 class="ph-title">Build Your Booking</h2>
+      <div class="ph-rule"></div>
+    </div>
+    <div class="bk-layout">
+      <div>
+        <div class="card">
+          <div class="card-hdr">Client Details</div>
+          <div class="fg"><label>Full Name</label><input type="text" id="bkName" placeholder="e.g. Kwame Mensah" oninput="updRcpt()"></div>
+          <div class="form-row">
+            <div class="fg"><label>Phone Number</label><input type="tel" id="bkPhone" placeholder="0244 000 000" oninput="updRcpt()"></div>
+            <div class="fg"><label>Loyalty Phone (for points)</label><input type="tel" id="bkLoyPhone" placeholder="Same or different" oninput="updRcpt()"></div>
+          </div>
+          <div class="fg"><label>Your Location / Address</label><input type="text" id="bkLoc" placeholder="e.g. East Legon, near Shell station" oninput="autoCalcTravel()"></div>
+          <div class="form-row">
+            <div class="fg"><label>Date &amp; Time</label><input type="datetime-local" id="bkDate" oninput="updRcpt()"></div>
+            <div class="fg"><label>Car Make, Model &amp; Colour</label><input type="text" id="bkCar" placeholder="e.g. Toyota RAV4 2021 — White" oninput="updRcpt()"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Select Car Type</div>
+          <div class="car-grid" id="bkCarGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Select Package</div>
+          <div class="pkg-list" id="bkPkgList"><div style="font-size:13px;color:var(--grey-lt);text-align:center;padding:1rem;">&#8592; Select a car type first</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Add-On Services <span style="font-size:11px;color:var(--grey-lt);font-weight:400;letter-spacing:0;">(tap to add — receipt updates live)</span></div>
+          <div style="font-size:12px;color:var(--gold);background:var(--gold-pale);border:1px solid rgba(139,105,20,.2);padding:.5rem .75rem;border-radius:var(--radius);margin-bottom:.75rem;">&#127942; Gold border = specialist partner service — quality-managed by THRIVE</div>
+          <div class="addon-grid" id="bkAddonGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Travel Charge</div>
+          <div style="font-size:13px;color:var(--grey-mid);margin-bottom:.75rem;line-height:1.6;">Free within 3km of Ofankor Barrier. Beyond 3km: <strong>GHS 5 per km — no cap</strong>. Type location above to auto-calculate, or enter km manually.</div>
+          <div style="display:flex;gap:.75rem;align-items:flex-end;">
+            <div class="fg" style="flex:1;margin-bottom:0;"><label>Distance (km)</label><input type="number" id="bkKm" placeholder="km from Ofankor Barrier" min="0" oninput="manualTravel()"></div>
+            <button class="btn btn-black" onclick="autoCalcTravel()">Auto-Calc</button>
+          </div>
+          <div class="locres" id="bkLocRes"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Promo Code</div>
+          <div style="display:flex;gap:.75rem;align-items:flex-end;">
+            <div class="fg" style="flex:1;margin-bottom:0;"><label>Enter Code</label><input type="text" id="bkPromo" placeholder="THRIVE · FIRSTTIME · LOYALTY · VIP"></div>
+            <button class="btn btn-black" onclick="applyPromo()">Apply</button>
+          </div>
+          <div id="bkPromoRes" style="font-size:13px;margin-top:.5rem;"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Special Instructions</div>
+          <div class="fg"><label>Notes for our team</label><textarea id="bkNotes" rows="3" placeholder="Gate code · preferred time · parking · specialist job details" oninput="updRcpt()"></textarea></div>
+        </div>
+      </div>
+      <div>
+        <div class="bk-sticky">
+          <div class="rcpt">
+            <div class="rcpt-hdr">
+              <div class="rcpt-name"><span>THRIVE</span> Auto Detailing</div>
+              <div class="rcpt-sl">Driven by Detail</div>
+            </div>
+            <div class="rcpt-body">
+              <div class="rcpt-ref">REF: <span id="rcptRef">TAD&#8212;&#8212;</span></div>
+              <div id="rcptEmpty" class="rcpt-empty">&#128663;<br>Select car type and package<br>to see your live quote</div>
+              <div id="rcptContent" style="display:none;">
+                <div style="margin-bottom:.625rem;">
+                  <div class="rcpt-sec-lbl">Client</div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rName">&#8212;</span></div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rPhone">&#8212;</span></div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rLoc">&#8212;</span></div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rDate">&#8212;</span></div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rCar">&#8212;</span></div>
+                </div>
+                <div class="rcpt-div"></div>
+                <div style="margin-bottom:.625rem;">
+                  <div class="rcpt-sec-lbl">Service</div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rCarType">&#8212;</span></div>
+                  <div class="rcpt-row"><span class="rcpt-rn" id="rPkgName">&#8212;</span><span class="rcpt-rp" id="rPkgPrice">GHS 0</span></div>
+                </div>
+                <div class="rcpt-div" id="rAddDiv" style="display:none;"></div>
+                <div id="rAddSec" style="display:none;margin-bottom:.625rem;">
+                  <div class="rcpt-sec-lbl">Add-Ons</div>
+                  <div id="rAddList"></div>
+                </div>
+                <div class="rcpt-div"></div>
+                <div class="rcpt-line"><span>Subtotal</span><span id="rSub">GHS 0</span></div>
+                <div class="rcpt-line" id="rTrvRow" style="display:none;"><span>Travel (GHS 5/km)</span><span id="rTrv">GHS 0</span></div>
+                <div class="rcpt-line grn" id="rDscRow" style="display:none;"><span id="rDscLbl">Discount</span><span id="rDsc">-GHS 0</span></div>
+                <div class="rcpt-line gld"><span>&#11088; Points you earn</span><span id="rPts">0 pts</span></div>
+                <div class="rcpt-total"><span class="rtl">TOTAL</span><span id="rTotal">GHS 0</span></div>
+                <div id="rNotesSec" style="display:none;margin-top:.5rem;font-size:11px;color:var(--grey-mid);border-top:1px solid var(--grey-rule);padding-top:.5rem;">
+                  <strong style="color:var(--grey-dk);">Notes:</strong> <span id="rNotes"></span>
+                </div>
+              </div>
+            </div>
+            <div class="rcpt-ftr"><strong>0553 526 785 · 0504 345 296</strong><br>WhatsApp &amp; Calls · Ofankor, Accra<br>Thrive Group of Companies</div>
+            <div class="rcpt-actions">
+              <button class="btn btn-red btn-full" id="btnGenRcpt" onclick="openReceiptModal()" disabled>Generate Full Receipt</button>
+              <button class="btn btn-wa btn-full" id="btnWA" onclick="sendWA()" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Send via WhatsApp</button>
+              <button class="btn btn-outline btn-full" id="btnCopy" onclick="copyRcpt()">Copy Receipt Text</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: RETAINER -->
+  <div class="page" id="pg-retainer">
+    <div class="ph">
+      <div class="ph-ey">Monthly Plans</div>
+      <h2 class="ph-title">Retainer Service Plans</h2>
+      <div class="ph-rule"></div>
+      <p class="ph-sub">Lock in your plan, never book again. Real savings from actual price list. Retainer clients earn double loyalty points &#11088;&#11088; on every visit.</p>
+    </div>
+    <div class="card card-red-left" style="margin-bottom:1.25rem;">Select your car type — pricing updates automatically for every plan.</div>
+    <div style="margin-bottom:1.25rem;">
+      <div class="card-hdr" style="margin-bottom:.75rem;">Step 1 — Select Car Type</div>
+      <div class="car-grid" id="retCarGrid"></div>
+    </div>
+    <div style="margin-bottom:1.25rem;">
+      <div class="card-hdr" style="margin-bottom:.75rem;">Step 2 — Choose Your Plan</div>
+      <div class="plans-grid" id="retPlansGrid">
+        <div style="font-size:13px;color:var(--grey-lt);grid-column:span 2;text-align:center;padding:2rem;">Select a car type above to see your personalised pricing</div>
+      </div>
+    </div>
+    <div id="retFormSec" style="display:none;">
+      <div class="rsb">
+        <div class="rsb-title">Your Plan Summary</div>
+        <div class="rsb-row"><span class="rsb-lbl">Plan</span><span class="rsb-val" id="rsb-plan">&#8212;</span></div>
+        <div class="rsb-row"><span class="rsb-lbl">Car Type</span><span class="rsb-val" id="rsb-car">&#8212;</span></div>
+        <div class="rsb-row"><span class="rsb-lbl">Regular monthly (booked separately)</span><span class="rsb-val" id="rsb-reg" style="text-decoration:line-through;color:var(--grey-lt);">GHS 0</span></div>
+        <div class="rsb-row"><span class="rsb-lbl">Vehicles</span><span class="rsb-val" id="rsb-veh">1</span></div>
+        <div class="rsb-total"><span>RETAINER TOTAL</span><span id="rsb-tot">GHS 0/mo</span></div>
+        <div class="rsb-saving">
+          <div class="rsb-si"><strong id="rsb-savmo">GHS 0</strong>Saved per month</div>
+          <div class="rsb-si"><strong id="rsb-savann">GHS 0</strong>Saved per year</div>
+          <div class="rsb-si" id="rsb-add-item" style="display:none;"><strong id="rsb-add-pct">0%</strong>Off all Add-Ons</div>
+          <div class="rsb-si"><strong id="rsb-savpct">0%</strong>Discount vs regular</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">Your Details</div>
+        <div class="form-row">
+          <div class="fg"><label>Full Name</label><input type="text" id="retName" placeholder="Full name"></div>
+          <div class="fg"><label>Phone Number</label><input type="tel" id="retPhone" placeholder="0244 000 000"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Location</label><input type="text" id="retLoc" placeholder="Your area in Accra"></div>
+          <div class="fg"><label>Preferred Start Date</label><input type="date" id="retDate"></div>
+        </div>
+        <div class="fg"><label>Car Make &amp; Model</label><input type="text" id="retCarModel" placeholder="e.g. Toyota RAV4 2021 — Silver"></div>
+        <div class="fg" id="retVehField" style="display:none;">
+          <label>Number of Vehicles (Fleet — min. 3)</label>
+          <input type="number" id="retVeh" value="3" min="3" max="50" oninput="updRetSummary()">
+        </div>
+        <div class="fg"><label>Special Instructions</label><textarea id="retNotes" rows="2" placeholder="Gate code, preferred time, parking instructions"></textarea></div>
+      </div>
+      <button class="btn btn-wa btn-full btn-lg" onclick="sendRetWA()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Send Retainer Enquiry via WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- PAGE: DISTANCE -->
+  <div class="page" id="pg-distance">
+    <div class="ph">
+      <div class="ph-ey">Travel Charge</div>
+      <h2 class="ph-title">Distance Calculator</h2>
+      <div class="ph-rule"></div>
+      <p class="ph-sub">Free within 3km of Ofankor Barrier · GHS 5/km beyond that · No cap</p>
+    </div>
+    <div class="card card-red-left" style="margin-bottom:1rem;">
+      <strong>Current rate:</strong> Free zone = first 3km from Ofankor Barrier · Rate = <strong>GHS 5 per km</strong> beyond 3km · No maximum cap. Admin can tune rates below.
+    </div>
+    <div class="card" style="background:var(--grey-pale);margin-bottom:1rem;">
+      <div class="card-hdr">&#9881;&#65039; Admin — Tune Rates</div>
+      <div class="settings-grid">
+        <div class="fg" style="margin-bottom:0;"><label>Rate per km (GHS)</label><input type="number" id="dKmRate" value="5" step="0.5" oninput="updZones()"></div>
+        <div class="fg" style="margin-bottom:0;"><label>Free Zone (km)</label><input type="number" id="dFreeKm" value="3" min="0" step="0.5" oninput="updZones()"></div>
+        <div class="fg" style="margin-bottom:0;"><label>Cap (GHS) — 0 = no cap</label><input type="number" id="dCap" value="0" min="0" oninput="updZones()"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-hdr">Calculate Travel Charge</div>
+      <div style="display:flex;gap:.75rem;align-items:flex-end;margin-bottom:.75rem;">
+        <div class="fg" style="flex:1;margin-bottom:0;"><label>Your location in Accra</label><input type="text" id="dLoc" placeholder="e.g. East Legon, Tema, Spintex, Lapaz, Madina..."></div>
+        <button class="btn btn-red" onclick="calcDistFromLoc()">Calculate</button>
+      </div>
+      <div class="locres" id="dLocRes"></div>
+      <div style="font-size:12px;color:var(--grey-mid);margin:.5rem 0;">Or enter km manually:</div>
+      <div style="display:flex;gap:.75rem;align-items:flex-end;">
+        <div class="fg" style="flex:1;margin-bottom:0;"><label>Distance in km</label><input type="number" id="dKmInput" placeholder="e.g. 18" min="0" oninput="calcDistFromKm()"></div>
+        <button class="btn btn-black" onclick="calcDistFromKm()">Calculate</button>
+      </div>
+      <div class="dist-res" id="dResult" style="margin-top:.875rem;"><div style="text-align:center;color:var(--grey-lt);font-size:13px;padding:.875rem 0;">Enter your location or distance above.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">Accra Zone Reference — Auto-updates with rate settings above</div>
+      <div style="overflow-x:auto;"><table class="ztbl"><thead><tr><th>Area</th><th>Est. Distance</th><th>Travel Charge</th><th>Zone</th></tr></thead><tbody id="zoneTblBody"></tbody></table></div>
+      <div style="font-size:11px;color:var(--grey-lt);margin-top:.75rem;">* Road-route estimates from Ofankor Barrier.</div>
+    </div>
+  </div>
+
+  <!-- PAGE: LOYALTY -->
+  <div class="page" id="pg-loyalty">
+    <div class="loy-hero">
+      <div class="loy-title">&#11088; Thrive Loyalty Club</div>
+      <p class="loy-sub">Earn points on every service. Unlock tiers. Redeem for free detailing. Built on the same proven model as Starbucks Rewards — 34M+ members, 41% of revenue.</p>
+      <div class="tier-pills">
+        <span class="tp tp-s">&#129352; Silver · 0–499 pts</span>
+        <span class="tp tp-g">&#129351; Gold · 500–1499 pts</span>
+        <span class="tp tp-e">&#128308; Elite · 1500+ pts</span>
+      </div>
+    </div>
+    <div id="loyLoginSec" class="login-card">
+      <div class="login-title">Access Your Account</div>
+      <p class="login-sub">Enter your phone number to view points, redeem rewards and see your service history. No password needed.</p>
+      <div class="fg"><label>Your Phone Number</label><input type="tel" id="loyPhone" placeholder="0244 000 000" maxlength="13"></div>
+      <button class="btn btn-red btn-full btn-lg" onclick="loyLogin()">View My Points</button>
+      <div id="loyErr" style="font-size:13px;color:var(--red);margin-top:.625rem;display:none;"></div>
+      <div style="font-size:12px;color:var(--grey-lt);margin-top:.875rem;text-align:center;line-height:1.6;">
+        New client? Account created automatically on first booking.<br>
+        Points expire only after <strong style="color:var(--charcoal);">3+ months inactivity.</strong>
+      </div>
+    </div>
+    <div id="loyDashSec" style="display:none;">
+      <div class="pts-hero">
+        <div>
+          <div class="pts-lbl">Your Points Balance</div>
+          <div class="pts-num" id="loyPtsNum">0</div>
+          <div class="pts-sub" id="loyPtsSub">Keep going!</div>
+        </div>
+        <div>
+          <div class="ptb-icon" id="loyTierIcon">&#129352;</div>
+          <div class="ptb-name" id="loyTierName">Silver</div>
+          <div class="ptb-sub" id="loyTierSub">Member</div>
+        </div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-lbl" id="loyProgLbl">Progress to Gold</div>
+        <div class="prog-bg"><div class="prog-fill" id="loyProgBar" style="width:0%;"></div></div>
+        <div class="prog-nums"><span id="loyProgStart">0</span><span id="loyProgEnd">500</span></div>
+        <div class="prog-next" id="loyProgNext"></div>
+      </div>
+      <div class="tier-cards">
+        <div class="tc tc-s" id="tc-silver">
+          <div class="tc-icon">&#129352;</div><div class="tc-name">Silver</div><div class="tc-req">0–499 points</div>
+          <ul class="tc-perks"><li>Earn points every service</li><li>200 pts = Free Express Wash</li><li>GHS 50 discount for 150 pts</li><li>Birthday bonus: +50 pts</li><li>Priority booking access</li></ul>
+        </div>
+        <div class="tc tc-g" id="tc-gold">
+          <div class="tc-icon">&#129351;</div><div class="tc-name">Gold</div><div class="tc-req">500–1499 points</div>
+          <ul class="tc-perks"><li>1.25x points multiplier</li><li>200 pts = Free Standard Detail</li><li>GHS 100 discount for 280 pts</li><li>Birthday bonus: +100 pts</li><li>Free tyre dressing every visit</li><li>Priority emergency booking</li></ul>
+        </div>
+        <div class="tc tc-e" id="tc-elite">
+          <div class="tc-icon">&#128308;</div><div class="tc-name">Thrive Elite</div><div class="tc-req">1500+ points</div>
+          <ul class="tc-perks"><li>1.5x points multiplier</li><li>200 pts = Free Premium Detail</li><li>10% off every service always</li><li>Birthday: +200 pts + free wash</li><li>Free air freshener every visit</li><li>Annual free Full Thrive Treatment</li></ul>
+        </div>
+      </div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:.35rem;">Redeem Your Points</div>
+      <h3 style="font-family:var(--font-d);font-size:1.1rem;font-weight:900;color:var(--black);margin-bottom:.875rem;">Choose Your Reward</h3>
+      <div class="rdm-grid" id="loyRedeemGrid"></div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:.35rem;">Service History</div>
+      <h3 style="font-family:var(--font-d);font-size:1.1rem;font-weight:900;color:var(--black);margin-bottom:.875rem;">Your Recent Services</h3>
+      <div class="card"><div id="loyHistList"></div></div>
+      <button class="btn btn-outline btn-full" style="margin-top:.875rem;" onclick="loyLogout()">Switch Account</button>
+    </div>
+  </div>
+
+  <!-- PAGE: CLIENTS -->
+  <div class="page" id="pg-clients">
+    <div class="ph">
+      <div class="ph-ey">Client Management</div>
+      <h2 class="ph-title">Your Client Base</h2>
+      <div class="ph-rule"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-lbl">Total Clients</div><div class="stat-val" id="cl-total">4</div></div>
+      <div class="stat-card"><div class="stat-lbl">Total Points Active</div><div class="stat-val" id="cl-pts">2,550</div></div>
+      <div class="stat-card"><div class="stat-lbl">Elite Members</div><div class="stat-val" id="cl-elite">1</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:.875rem;margin-bottom:1rem;flex-wrap:wrap;">
+        <div class="fg" style="flex:1;margin-bottom:0;"><label>Search Clients</label><input type="text" id="clSearch" placeholder="Name or phone number..." oninput="renderClients()"></div>
+        <button class="btn btn-red" onclick="addClient()">+ Add Client</button>
+      </div>
+      <div id="clientsList"></div>
+    </div>
+  </div>
+
+</div><!-- .main -->
+</div><!-- .app -->
+
+<!-- MODAL: RECEIPT -->
+<div class="modal-ov" id="modalRcpt">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title">Full Receipt</div>
+      <button class="modal-close" onclick="closeModal('modalRcpt')">&#10005;</button>
+    </div>
+    <div id="rcptPaperContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-black" onclick="window.print()">&#128424; Print</button>
+      <button class="btn btn-wa" onclick="sendWA()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</button>
+      <button class="btn btn-outline" onclick="closeModal('modalRcpt')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var CARS=[{"key": "saloon", "icon": "🚗", "name": "Saloon / Sedan", "eg": "Toyota Corolla, Hyundai, Honda Civic, Nissan Sentra etc."}, {"key": "compact_suv", "icon": "🚙", "name": "Compact SUV", "eg": "Toyota RAV4, Honda CRV, Hyundai Tucson, Kia Sportage etc."}, {"key": "full_suv", "icon": "🚙", "name": "Full-Size SUV / 4x4", "eg": "Toyota Prado, Land Cruiser, Ford Explorer, Tahoe etc."}, {"key": "pickup", "icon": "🛻", "name": "Pickup Truck", "eg": "Toyota Hilux, Ford Ranger, Nissan Navara, D-Max etc."}, {"key": "luxury", "icon": "🏎️", "name": "Luxury / Executive", "eg": "Mercedes-Benz, BMW, Range Rover, Lexus, Audi, Porsche etc."}];
+var PKG={"saloon": [{"icon": "🚿", "name": "Express Wash", "price": 100, "desc": "Exterior hand wash · tyre shine · window wipe · quick interior vacuum", "dur": "45 min", "pts": 10}, {"icon": "✨", "name": "Standard Detail", "price": 260, "desc": "Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows", "dur": "1.5 hrs", "pts": 25}, {"icon": "💎", "name": "Premium Detail", "price": 480, "desc": "Standard + hand wax · leather conditioning · engine bay · odour neutraliser", "dur": "2.5 hrs", "pts": 50}, {"icon": "👑", "name": "Full Thrive Treatment", "price": 700, "desc": "Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot", "dur": "3.5 hrs", "pts": 100}], "compact_suv": [{"icon": "🚿", "name": "Express Wash", "price": 140, "desc": "Exterior hand wash · tyre shine · window wipe · quick interior vacuum", "dur": "50 min", "pts": 10}, {"icon": "✨", "name": "Standard Detail", "price": 320, "desc": "Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows", "dur": "1.75 hrs", "pts": 25}, {"icon": "💎", "name": "Premium Detail", "price": 570, "desc": "Standard + hand wax · leather conditioning · engine bay · odour neutraliser", "dur": "2.75 hrs", "pts": 50}, {"icon": "👑", "name": "Full Thrive Treatment", "price": 820, "desc": "Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot", "dur": "4 hrs", "pts": 100}], "full_suv": [{"icon": "🚿", "name": "Express Wash", "price": 180, "desc": "Exterior hand wash · tyre shine · window wipe · quick interior vacuum", "dur": "1 hr", "pts": 10}, {"icon": "✨", "name": "Standard Detail", "price": 390, "desc": "Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows", "dur": "2 hrs", "pts": 25}, {"icon": "💎", "name": "Premium Detail", "price": 680, "desc": "Standard + hand wax · leather conditioning · engine bay · odour neutraliser", "dur": "3 hrs", "pts": 50}, {"icon": "👑", "name": "Full Thrive Treatment", "price": 970, "desc": "Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot", "dur": "4.5 hrs", "pts": 100}], "pickup": [{"icon": "🚿", "name": "Express Wash", "price": 165, "desc": "Exterior hand wash · tyre shine · window wipe · quick interior vacuum", "dur": "1 hr", "pts": 10}, {"icon": "✨", "name": "Standard Detail", "price": 360, "desc": "Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows", "dur": "2 hrs", "pts": 25}, {"icon": "💎", "name": "Premium Detail", "price": 640, "desc": "Standard + hand wax · leather conditioning · engine bay · odour neutraliser", "dur": "3 hrs", "pts": 50}, {"icon": "👑", "name": "Full Thrive Treatment", "price": 920, "desc": "Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot", "dur": "4.5 hrs", "pts": 100}], "luxury": [{"icon": "🚿", "name": "Express Wash", "price": 200, "desc": "Exterior hand wash · tyre shine · window wipe · quick interior vacuum", "dur": "1 hr", "pts": 10}, {"icon": "✨", "name": "Standard Detail", "price": 480, "desc": "Full exterior · clay bar · tyre & rim shine · interior vacuum · dashboard · all windows", "dur": "2 hrs", "pts": 25}, {"icon": "💎", "name": "Premium Detail", "price": 780, "desc": "Standard + hand wax · leather conditioning · engine bay · odour neutraliser", "dur": "3.5 hrs", "pts": 50}, {"icon": "👑", "name": "Full Thrive Treatment", "price": 1150, "desc": "Premium + paint decon · tyre dressing · full interior deep detail · undercarriage · boot", "dur": "5 hrs", "pts": 100}]};
+var ADDONS=[{"icon": "🔧", "name": "Engine Bay Deep Clean", "price": 160, "desc": "We degrease, rinse and dress your engine bay. Looks factory clean and prevents rust buildup.", "dur": 45, "pts": 20, "cat": "detail", "specialist": false}, {"icon": "🪑", "name": "Seat Shampoo (Full Set)", "price": 260, "desc": "Deep foam clean of all seats — fabric or leather. Extracted, dried and left fresh.", "dur": 60, "pts": 30, "cat": "detail", "specialist": false}, {"icon": "🌀", "name": "Odour Bomb Treatment", "price": 100, "desc": "Ozone machine eliminates bad smells at the source permanently — smoke, food, pets, mildew.", "dur": 30, "pts": 12, "cat": "detail", "specialist": false}, {"icon": "🛡️", "name": "Paint Sealant (6-month)", "price": 320, "desc": "Synthetic protective layer repels water, dust and UV for 6 months.", "dur": 60, "pts": 40, "cat": "protect", "specialist": false}, {"icon": "✨", "name": "Paint Polish & Buff", "price": 480, "desc": "Machine polisher removes light scratches, swirl marks and oxidation. Restores original deep shine.", "dur": 120, "pts": 50, "cat": "protect", "specialist": false}, {"icon": "🕯️", "name": "Wax Coat", "price": 290, "desc": "Premium carnauba wax applied by hand. Deep gloss, shine and 3-month protection.", "dur": 60, "pts": 35, "cat": "protect", "specialist": false}, {"icon": "🧴", "name": "Leather Conditioning", "price": 200, "desc": "Cleans and feeds leather seats, dashboard and door panels. Prevents cracking and aging.", "dur": 45, "pts": 25, "cat": "detail", "specialist": false}, {"icon": "💎", "name": "Ceramic Coating", "price": 1300, "desc": "Permanent liquid ceramic bonded to paint. Repels scratches, UV and chemicals for 2-5 years.", "dur": 360, "pts": 200, "cat": "protect", "specialist": false}, {"icon": "🧹", "name": "Stain Treatment (Seats)", "price": 220, "desc": "Targeted treatment on stubborn stains — juice, oil, ink, food. Most removed completely.", "dur": 45, "pts": 25, "cat": "detail", "specialist": false}, {"icon": "🔆", "name": "Headlight Restoration", "price": 140, "desc": "Sand, polish and UV-seal cloudy headlights to crystal clear. Improves night visibility dramatically.", "dur": 45, "pts": 15, "cat": "detail", "specialist": false}, {"icon": "🪟", "name": "Full Glass Polish", "price": 120, "desc": "All windows polished with water-repellent coating. Rain beads off so you see clearly.", "dur": 30, "pts": 12, "cat": "detail", "specialist": false}, {"icon": "🦵", "name": "Undercarriage Wash", "price": 160, "desc": "High-pressure flush of the entire underside. Removes mud, salt and rust-causing debris.", "dur": 30, "pts": 20, "cat": "detail", "specialist": false}, {"icon": "🛡️", "name": "Undercarriage Rust Protection", "price": 360, "desc": "Anti-rust spray coating on undercarriage. Shields metal from moisture for 12 months.", "dur": 60, "pts": 45, "cat": "protect", "specialist": false}, {"icon": "🏎️", "name": "Rim Deep Detail", "price": 140, "desc": "All 4 rims decontaminated, brake dust removed and polished to a shine.", "dur": 30, "pts": 15, "cat": "detail", "specialist": false}, {"icon": "🪢", "name": "Tyre Dressing & Protect", "price": 70, "desc": "Premium dressing on all 4 tyres — lasting shine and UV crack protection.", "dur": 20, "pts": 8, "cat": "detail", "specialist": false}, {"icon": "🌿", "name": "Interior Sanitise Spray", "price": 85, "desc": "Anti-bacterial spray on all interior surfaces. Kills germs, leaves fresh scent.", "dur": 20, "pts": 8, "cat": "detail", "specialist": false}, {"icon": "💼", "name": "Boot / Trunk Deep Clean", "price": 110, "desc": "Full vacuum, wipe-down and deodorise of your boot area.", "dur": 20, "pts": 10, "cat": "detail", "specialist": false}, {"icon": "🪛", "name": "Seat Removal Service", "price": 350, "desc": "Professional removal and refitting of seats for deep cleaning access. Required for full re-upholstery and some shampoo work.", "dur": 60, "pts": 30, "cat": "specialist", "specialist": true}, {"icon": "🪡", "name": "Leather Re-Upholstery — Single Seat", "price": 900, "desc": "Full leather re-upholstery on one seat by our certified specialist partner. THRIVE quality-managed start to finish.", "dur": 480, "pts": 80, "cat": "specialist", "specialist": true}, {"icon": "🪡", "name": "Leather Re-Upholstery — 2 Front Seats", "price": 1750, "desc": "Full leather re-upholstery on both front seats. Premium hides, stitching to your specification.", "dur": 600, "pts": 140, "cat": "specialist", "specialist": true}, {"icon": "🪡", "name": "Leather Re-Upholstery — Full Interior", "price": 5000, "desc": "Complete interior re-upholstery — all seats and doors in premium leather. THRIVE-supervised from removal to refitting.", "dur": 960, "pts": 300, "cat": "specialist", "specialist": true}, {"icon": "🎨", "name": "Auto Spray — Same Colour Touch-Up", "price": 5500, "desc": "Panel or full-car respray in original colour through our certified spray shop partner. THRIVE manages the handover and quality sign-off.", "dur": 1440, "pts": 350, "cat": "specialist", "specialist": true}, {"icon": "🎨", "name": "Auto Spray — Colour Change", "price": 9000, "desc": "Full colour-change respray with your choice of paint. Premium finish, THRIVE quality control throughout the entire process.", "dur": 2880, "pts": 500, "cat": "specialist", "specialist": true}, {"icon": "🔨", "name": "Body Works & Dent Repair", "price": 2500, "desc": "Panel beating, dent removal and body repair through our trusted partner. Scope assessed before quoting. THRIVE supervises.", "dur": 720, "pts": 200, "cat": "specialist", "specialist": true}];
+var RETS=[{"id": "clean", "icon": "🚿", "name": "Keep It Clean", "tag": "Always fresh. Never worry.", "badge": "", "badgeStyle": "", "color": "#2E7FD8", "freq": "4 visits per month (weekly)", "includes": ["4x Express Wash monthly", "Priority weekly slot locked in", "Tyre & rim shine every visit", "Windows wiped every visit", "No booking needed — ever"], "addonDisc": 0, "prices": {"saloon": {"r": 400, "ret": 320, "s": 80, "ann": 960, "pct": 20}, "compact_suv": {"r": 560, "ret": 448, "s": 112, "ann": 1344, "pct": 20}, "full_suv": {"r": 720, "ret": 576, "s": 144, "ann": 1728, "pct": 20}, "pickup": {"r": 660, "ret": 528, "s": 132, "ann": 1584, "pct": 20}, "luxury": {"r": 800, "ret": 640, "s": 160, "ann": 1920, "pct": 20}}}, {"id": "monthly", "icon": "✨", "name": "Thrive Monthly", "tag": "Deep clean twice. Fresh twice.", "badge": "Most Popular", "badgeStyle": "background:rgba(220,38,38,.12);color:#CC1C1C;", "color": "#CC1C1C", "freq": "4 visits per month (weekly)", "includes": ["2x Standard Detail monthly (fortnightly)", "2x Express Wash monthly (weekly)", "10% off all Add-Ons", "Priority scheduling & dedicated slot", "Monthly vehicle condition report"], "addonDisc": 10, "prices": {"saloon": {"r": 720, "ret": 562, "s": 158, "ann": 1896, "pct": 22}, "compact_suv": {"r": 920, "ret": 718, "s": 202, "ann": 2424, "pct": 22}, "full_suv": {"r": 1140, "ret": 889, "s": 251, "ann": 3012, "pct": 22}, "pickup": {"r": 1050, "ret": 819, "s": 231, "ann": 2772, "pct": 22}, "luxury": {"r": 1360, "ret": 1061, "s": 299, "ann": 3588, "pct": 22}}}, {"id": "elite", "icon": "👑", "name": "Thrive Elite", "tag": "The complete care experience.", "badge": "Premium", "badgeStyle": "background:rgba(161,100,0,.12);color:#8B6914;", "color": "#8B6914", "freq": "4 visits per month (weekly)", "includes": ["1x Full Thrive Treatment monthly", "3x Express Wash monthly", "Engine bay clean included", "Undercarriage wash included", "15% off ALL Add-Ons", "Same dedicated technician every visit", "Emergency same-day booking", "Free air freshener every visit"], "addonDisc": 15, "prices": {"saloon": {"r": 1000, "ret": 750, "s": 250, "ann": 3000, "pct": 25}, "compact_suv": {"r": 1240, "ret": 930, "s": 310, "ann": 3720, "pct": 25}, "full_suv": {"r": 1510, "ret": 1132, "s": 378, "ann": 4536, "pct": 25}, "pickup": {"r": 1415, "ret": 1061, "s": 354, "ann": 4248, "pct": 25}, "luxury": {"r": 1750, "ret": 1312, "s": 438, "ann": 5256, "pct": 25}}}, {"id": "fleet", "icon": "🏢", "name": "Corporate Fleet", "tag": "Your entire fleet. Spotless.", "badge": "Corporate", "badgeStyle": "background:rgba(21,128,61,.12);color:#166534;", "color": "#2A7A4B", "freq": "2 Standard Details per vehicle monthly", "includes": ["2x Standard Detail per vehicle monthly", "Minimum 3 vehicles (no maximum)", "Single monthly invoice for fleet", "Dedicated account manager", "20% off all Add-Ons for fleet", "Fleet condition report monthly", "Emergency clean within 24hrs"], "addonDisc": 20, "prices": {"saloon": {"r": 520, "ret": 374, "s": 146, "ann": 1752, "pct": 28}, "compact_suv": {"r": 640, "ret": 461, "s": 179, "ann": 2148, "pct": 28}, "full_suv": {"r": 780, "ret": 562, "s": 218, "ann": 2616, "pct": 28}, "pickup": {"r": 720, "ret": 518, "s": 202, "ann": 2424, "pct": 28}, "luxury": {"r": 960, "ret": 691, "s": 269, "ann": 3228, "pct": 28}}}];
+var ACCRA={"ofankor": 0, "ofankor barrier": 0, "pokuase": 2, "pokuase junction": 3, "amasaman": 4, "taifa": 8, "dome": 7, "achimota": 8, "lapaz": 9, "abeka": 9, "bubuashie": 11, "dansoman": 13, "kaneshie": 12, "north kaneshie": 11, "darkuman": 10, "mallam": 8, "accra central": 15, "circle": 14, "accra mall": 16, "weija": 18, "kasoa": 25, "spintex": 22, "baatsonaa": 21, "east legon": 18, "adenta": 19, "madina": 17, "legon": 15, "haatso": 16, "kwabenya": 18, "atomic": 14, "university of ghana": 15, "airport": 16, "cantonments": 17, "ridge": 16, "osu": 17, "labadi": 18, "teshie": 19, "nungua": 21, "tema": 30, "sakumono": 26, "ashaiman": 28, "lashibi": 24, "dzorwulu": 15, "abelenkpe": 14, "labone": 17, "roman ridge": 16, "north legon": 19, "tantra hills": 12, "west legon": 17, "american house": 14, "abokobi": 22, "oyibi": 25, "dodowa": 35, "lakeside": 22, "ashale botwe": 20, "adjiringanor": 19, "dawhenya": 35};
+var ZONES=[["Ofankor / Pokuase", 0], ["Dome / Achimota", 7], ["Lapaz / Abeka", 9], ["Darkuman / Mallam", 10], ["Kaneshie", 12], ["Accra Central", 15], ["Dzorwulu / Abelenkpe", 15], ["Airport / Cantonments", 16], ["East Legon / Legon", 18], ["Adenta / Madina", 19], ["Spintex / Baatsonaa", 22], ["Kasoa", 25], ["Tema", 30], ["Dodowa", 35]];
+var DEMOS={"0553526785": {"name": "DNA Attoh", "pts": 1750, "tier": "elite", "history": [{"service": "Full Thrive Treatment", "date": "28 Apr 2026", "pts": 100}, {"service": "Ceramic Coating", "date": "10 Apr 2026", "pts": 200}, {"service": "Standard Detail", "date": "22 Mar 2026", "pts": 25}, {"service": "Express Wash", "date": "15 Mar 2026", "pts": 10}]}, "0244000000": {"name": "Kwame Mensah", "pts": 620, "tier": "gold", "history": [{"service": "Premium Detail", "date": "30 Apr 2026", "pts": 50}, {"service": "Standard Detail", "date": "15 Apr 2026", "pts": 25}, {"service": "Express Wash", "date": "01 Apr 2026", "pts": 10}]}, "0500000000": {"name": "Ama Boateng", "pts": 180, "tier": "silver", "history": [{"service": "Standard Detail", "date": "25 Apr 2026", "pts": 25}, {"service": "Express Wash", "date": "10 Apr 2026", "pts": 10}]}};
+var REDEEM=[{"icon": "🚿", "title": "Free Express Wash", "pts": 200, "desc": "Redeem for a full Express Wash at your next booking.", "tiers": ["silver", "gold", "elite"]}, {"icon": "✨", "title": "Free Standard Detail", "pts": 400, "desc": "Full Standard Detail service — on the house.", "tiers": ["gold", "elite"]}, {"icon": "💎", "title": "Free Premium Detail", "pts": 700, "desc": "A complete Premium Detail at no charge.", "tiers": ["elite"]}, {"icon": "💰", "title": "GHS 50 Cash Discount", "pts": 150, "desc": "Deduct GHS 50 from your next service booking.", "tiers": ["silver", "gold", "elite"]}, {"icon": "💰", "title": "GHS 100 Cash Discount", "pts": 280, "desc": "Deduct GHS 100 from your next invoice.", "tiers": ["gold", "elite"]}, {"icon": "🧴", "title": "Free Leather Conditioning", "pts": 200, "desc": "Complimentary leather conditioning add-on.", "tiers": ["gold", "elite"]}, {"icon": "🦵", "title": "Free Undercarriage Wash", "pts": 180, "desc": "Complimentary undercarriage wash add-on.", "tiers": ["silver", "gold", "elite"]}, {"icon": "👑", "title": "Free Full Thrive Treatment", "pts": 1200, "desc": "The top package — completely free.", "tiers": ["elite"]}];
+var TIERS={"silver": {"name": "Silver", "icon": "🥈", "color": "#374151", "next": 500, "label": "Gold"}, "gold": {"name": "Gold", "icon": "🥇", "color": "#8B6914", "next": 1500, "label": "Thrive Elite"}, "elite": {"name": "Thrive Elite", "icon": "🔴", "color": "#CC1C1C", "next": null, "label": null}};
+var PROMOS={"THRIVE": 10, "FIRSTTIME": 15, "LOYALTY": 20, "VIP": 25};
+var WA='233553526785';
+
+var BK={carType:null,carLabel:null,pkgName:null,pkgPrice:0,pkgPts:0,addons:[],travel:0,discAmt:0,discLabel:''};
+var RET={car:null,carLabel:null,plan:null};
+var LOY=null;
+
+/* ── NAVIGATION ── */
+function showPage(pageId) {
+  var pages = document.querySelectorAll('.page');
+  for (var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  var btns = document.querySelectorAll('.sb-item');
+  for (var i=0;i<btns.length;i++) btns[i].classList.remove('active');
+  var pg = document.getElementById(pageId);
+  if (pg) pg.classList.add('active');
+  var btn = document.querySelector('.sb-item[data-page="'+pageId+'"]');
+  if (btn) btn.classList.add('active');
+  var titles = {
+    'pg-dashboard':'Dashboard',
+    'pg-prices':'Price List',
+    'pg-booking':'Book & Receipt',
+    'pg-retainer':'Retainer Plans',
+    'pg-loyalty':'Loyalty Club',
+    'pg-distance':'Distance Calculator',
+    'pg-clients':'Clients'
+  };
+  var t = document.getElementById('topbar-title');
+  if (t && titles[pageId]) t.textContent = titles[pageId];
+  if (pageId === 'pg-distance') initZoneTable();
+  if (pageId === 'pg-clients')  renderClients();
+  closeSidebar();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function goPage(btn) {
+  showPage(btn.getAttribute('data-page'));
+}
+function goPageById(pid) {
+  showPage(pid);
+}
+function toggleSidebar() {
+  var s = document.getElementById('sidebar');
+  var o = document.getElementById('sbOverlay');
+  if (s.classList.contains('open')) {
+    s.classList.remove('open');
+    o.style.display = 'none';
+  } else {
+    s.classList.add('open');
+    o.style.display = 'block';
+  }
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').style.display = 'none';
+}
+function handleSearch(val) {
+  if (!val) return;
+  val = val.toLowerCase();
+  var map = [
+    ['book','pg-booking'],['price','pg-prices'],['service','pg-prices'],
+    ['retain','pg-retainer'],['plan','pg-retainer'],['loyal','pg-loyalty'],
+    ['point','pg-loyalty'],['dist','pg-distance'],['travel','pg-distance'],
+    ['client','pg-clients'],['leather','pg-prices'],['spray','pg-prices']
+  ];
+  for (var i=0;i<map.length;i++) {
+    if (val.indexOf(map[i][0]) !== -1) { showPage(map[i][1]); return; }
+  }
+}
+
+/* ── TOAST ── */
+function toast(msg, type, icon) {
+  var w = document.getElementById('toastWrap');
+  var t = document.createElement('div');
+  t.className = 'toast' + (type ? ' '+type : '');
+  var sp = document.createElement('span');
+  sp.className = 'toast-icon';
+  sp.textContent = icon || '🔔';
+  var tx = document.createElement('span');
+  tx.textContent = msg;
+  t.appendChild(sp);
+  t.appendChild(tx);
+  w.appendChild(t);
+  setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 3300);
+}
+
+function setTxt(id, val) {
+  var el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/* ── INIT CAR GRIDS ── */
+function buildCarGridHTML() {
+  var html = '';
+  for (var i=0;i<CARS.length;i++) {
+    var ca = CARS[i];
+    html += '<div class="cbtn" data-key="'+ca.key+'" data-name="'+ca.name+'">';
+    html += '<div class="ci">'+ca.icon+'</div>';
+    html += '<div class="cn">'+ca.name+'</div>';
+    html += '<div class="ce">'+ca.eg+'</div>';
+    html += '</div>';
+  }
+  return html;
+}
+function attachCarGrid(gridId, clickFn) {
+  var grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = buildCarGridHTML();
+  var btns = grid.querySelectorAll('.cbtn');
+  for (var i=0;i<btns.length;i++) {
+    btns[i].addEventListener('click', clickFn);
+  }
+}
+
+/* ── BOOKING ── */
+function initBookingCarGrid() {
+  attachCarGrid('bkCarGrid', function() {
+    var grid = document.getElementById('bkCarGrid');
+    var all = grid.querySelectorAll('.cbtn');
+    for (var i=0;i<all.length;i++) all[i].classList.remove('sel');
+    this.classList.add('sel');
+    BK.carType  = this.getAttribute('data-key');
+    BK.carLabel = this.getAttribute('data-name');
+    BK.pkgName = null; BK.pkgPrice = 0; BK.pkgPts = 0;
+    renderPkgs();
+    updRcpt();
+  });
+}
+
+function renderPkgs() {
+  var list = document.getElementById('bkPkgList');
+  if (!list || !BK.carType) return;
+  var pkgs = PKG[BK.carType];
+  list.innerHTML = '';
+  for (var i=0;i<pkgs.length;i++) {
+    var p = pkgs[i];
+    var div = document.createElement('div');
+    div.className = 'pbtn';
+    div.setAttribute('data-name',  p.name);
+    div.setAttribute('data-price', p.price);
+    div.setAttribute('data-pts',   p.pts);
+    div.innerHTML = '<div><div class="pn">'+p.icon+' '+p.name+'</div>'
+      +'<div class="pd">'+p.desc+'</div>'
+      +'<div class="pdur-sm">⏱ '+p.dur+'</div>'
+      +'<div class="ppts-sm">+'+p.pts+' pts ⭐</div></div>'
+      +'<div class="pp">GHS '+p.price+'</div>';
+    div.addEventListener('click', selPkg);
+    list.appendChild(div);
+  }
+}
+
+function selPkg() {
+  var all = document.querySelectorAll('.pbtn');
+  for (var i=0;i<all.length;i++) all[i].classList.remove('sel');
+  this.classList.add('sel');
+  BK.pkgName  = this.getAttribute('data-name');
+  BK.pkgPrice = parseInt(this.getAttribute('data-price'));
+  BK.pkgPts   = parseInt(this.getAttribute('data-pts'));
+  var gb = document.getElementById('btnGenRcpt');
+  var wb = document.getElementById('btnWA');
+  if (gb) gb.disabled = false;
+  if (wb) wb.style.display = 'flex';
+  updRcpt();
+}
+
+/* ── ADDONS ── */
+function initAddons() {
+  var grid = document.getElementById('bkAddonGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (var i=0;i<ADDONS.length;i++) {
+    var a = ADDONS[i];
+    var div = document.createElement('div');
+    div.className = 'abtn' + (a.specialist ? ' spec-btn' : '');
+    div.setAttribute('data-name',  a.name);
+    div.setAttribute('data-price', a.price);
+    div.setAttribute('data-pts',   a.pts);
+    var inner = '<div class="abicon">'+a.icon+'</div>';
+    if (a.specialist) inner += '<div class="spec-tag">Specialist Partner</div>';
+    inner += '<div class="abn">'+a.name+'</div>';
+    inner += '<div class="'+(a.specialist?'abp-g':'abp')+'">GHS '+a.price.toLocaleString()+'</div>';
+    inner += '<div class="abpts">+'+a.pts+' pts ⭐</div>';
+    inner += '<div class="abdesc">'+a.desc+'</div>';
+    div.innerHTML = inner;
+    div.addEventListener('click', toggleAddon);
+    grid.appendChild(div);
+  }
+}
+
+function toggleAddon() {
+  var name  = this.getAttribute('data-name');
+  var price = parseInt(this.getAttribute('data-price'));
+  var pts   = parseInt(this.getAttribute('data-pts'));
+  this.classList.toggle('sel');
+  if (this.classList.contains('sel')) {
+    BK.addons.push({name:name, price:price, pts:pts});
+  } else {
+    var next = [];
+    for (var i=0;i<BK.addons.length;i++) {
+      if (BK.addons[i].name !== name) next.push(BK.addons[i]);
+    }
+    BK.addons = next;
+  }
+  updRcpt();
+}
+
+/* ── TRAVEL ── */
+function getDistSettings() {
+  return {
+    rate: parseFloat(document.getElementById('dKmRate') ? document.getElementById('dKmRate').value : 5) || 5,
+    free: parseFloat(document.getElementById('dFreeKm') ? document.getElementById('dFreeKm').value : 3) || 3,
+    cap:  parseFloat(document.getElementById('dCap')    ? document.getElementById('dCap').value    : 0) || 0
+  };
+}
+function calcTravel(km) {
+  var s = getDistSettings();
+  if (km <= 0) return 0;
+  if (km <= s.free) return 0;
+  var charge = (km - s.free) * s.rate;
+  if (s.cap > 0) charge = Math.min(charge, s.cap);
+  return Math.round(charge * 10) / 10;
+}
+function findKm(loc) {
+  var l = loc.toLowerCase().trim();
+  for (var key in ACCRA) {
+    if (l.indexOf(key) !== -1) return ACCRA[key];
+  }
+  for (var key in ACCRA) {
+    var first = key.split(' ')[0];
+    if (first.length > 3 && l.indexOf(first) !== -1) return ACCRA[key];
+  }
+  return null;
+}
+function autoCalcTravel() {
+  var locEl = document.getElementById('bkLoc');
+  var resEl = document.getElementById('bkLocRes');
+  if (!locEl || !resEl) return;
+  var loc = locEl.value;
+  if (!loc || loc.length < 3) return;
+  var km = findKm(loc);
+  if (km !== null) {
+    var charge = calcTravel(km);
+    var ki = document.getElementById('bkKm');
+    if (ki) ki.value = km;
+    BK.travel = charge;
+    resEl.className = 'locres lok';
+    resEl.textContent = '📍 ' + loc + ' ≈ ' + km + 'km from Ofankor · Travel: GHS ' + charge + (charge === 0 ? ' (FREE — within 3km)' : '');
+    updRcpt();
+  } else {
+    resEl.className = 'locres lerr';
+    resEl.textContent = '⚠ Area not found. Enter km manually above.';
+  }
+}
+function manualTravel() {
+  var ki = document.getElementById('bkKm');
+  var km = parseFloat(ki ? ki.value : 0) || 0;
+  BK.travel = calcTravel(km);
+  updRcpt();
+}
+
+/* ── PROMO ── */
+function applyPromo() {
+  var inputEl = document.getElementById('bkPromo');
+  var resEl   = document.getElementById('bkPromoRes');
+  if (!inputEl || !resEl) return;
+  var code = inputEl.value.trim().toUpperCase();
+  if (PROMOS[code]) {
+    var pct = PROMOS[code];
+    var sub = calcSub();
+    BK.discAmt   = Math.round(sub * pct / 100);
+    BK.discLabel = code + ' (' + pct + '% off)';
+    resEl.style.color = 'var(--green)';
+    resEl.textContent = '✓ Code ' + code + ' — ' + pct + '% off · Saving GHS ' + BK.discAmt;
+    updRcpt();
+    return;
+  }
+  var pctNum = parseFloat(code);
+  if (!isNaN(pctNum) && pctNum > 0 && pctNum <= 100) {
+    BK.discAmt   = Math.round(calcSub() * pctNum / 100);
+    BK.discLabel = pctNum + '% discount';
+    resEl.style.color = 'var(--green)';
+    resEl.textContent = '✓ ' + pctNum + '% discount applied';
+    updRcpt();
+    return;
+  }
+  resEl.style.color = 'var(--red)';
+  resEl.textContent = '✗ Invalid. Try: THRIVE · FIRSTTIME · LOYALTY · VIP';
+}
+
+/* ── CALCULATIONS ── */
+function calcSub() {
+  var s = BK.pkgPrice;
+  for (var i=0;i<BK.addons.length;i++) s += BK.addons[i].price;
+  return s;
+}
+function calcTotal()  { return Math.max(0, calcSub() + BK.travel - BK.discAmt); }
+function calcPts() {
+  var p = BK.pkgPts;
+  for (var i=0;i<BK.addons.length;i++) p += BK.addons[i].pts;
+  return p;
+}
+
+/* ── LIVE RECEIPT ── */
+function updRcpt() {
+  var has = BK.pkgName !== null;
+  var emptyEl   = document.getElementById('rcptEmpty');
+  var contentEl = document.getElementById('rcptContent');
+  if (emptyEl)   emptyEl.style.display   = has ? 'none'  : 'block';
+  if (contentEl) contentEl.style.display = has ? 'block' : 'none';
+  if (!has) return;
+
+  setTxt('rcptRef', 'TAD-' + Date.now().toString().slice(-6));
+  var nm  = document.getElementById('bkName');
+  var ph  = document.getElementById('bkPhone');
+  var lo  = document.getElementById('bkLoc');
+  var dt  = document.getElementById('bkDate');
+  var cr  = document.getElementById('bkCar');
+  setTxt('rName',  nm ? (nm.value || '—') : '—');
+  setTxt('rPhone', ph ? (ph.value || '—') : '—');
+  setTxt('rLoc',   lo ? (lo.value || '—') : '—');
+  setTxt('rDate',  dt && dt.value ? new Date(dt.value).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—');
+  setTxt('rCar',   cr ? (cr.value || '—') : '—');
+  setTxt('rCarType',  BK.carLabel);
+  setTxt('rPkgName',  BK.pkgName);
+  setTxt('rPkgPrice', 'GHS ' + BK.pkgPrice);
+
+  var addSec  = document.getElementById('rAddSec');
+  var addDiv  = document.getElementById('rAddDiv');
+  var addList = document.getElementById('rAddList');
+  if (BK.addons.length > 0) {
+    if (addSec)  addSec.style.display  = 'block';
+    if (addDiv)  addDiv.style.display  = 'block';
+    if (addList) {
+      addList.innerHTML = '';
+      for (var i=0;i<BK.addons.length;i++) {
+        var row = document.createElement('div');
+        row.className = 'rcpt-row';
+        row.innerHTML = '<span class="rcpt-rn">'+BK.addons[i].name+'</span><span class="rcpt-rp">GHS '+BK.addons[i].price.toLocaleString()+'</span>';
+        addList.appendChild(row);
+      }
+    }
+  } else {
+    if (addSec) addSec.style.display = 'none';
+    if (addDiv) addDiv.style.display = 'none';
+  }
+
+  setTxt('rSub', 'GHS ' + calcSub().toLocaleString());
+  var tRow = document.getElementById('rTrvRow');
+  if (BK.travel > 0) {
+    if (tRow) tRow.style.display = 'flex';
+    setTxt('rTrv', 'GHS ' + BK.travel);
+  } else {
+    if (tRow) tRow.style.display = 'none';
+  }
+  var dRow = document.getElementById('rDscRow');
+  if (BK.discAmt > 0) {
+    if (dRow) dRow.style.display = 'flex';
+    setTxt('rDscLbl', BK.discLabel);
+    setTxt('rDsc', '-GHS ' + BK.discAmt);
+  } else {
+    if (dRow) dRow.style.display = 'none';
+  }
+  setTxt('rPts',   '+' + calcPts() + ' pts');
+  setTxt('rTotal', 'GHS ' + calcTotal().toLocaleString());
+
+  var notesEl  = document.getElementById('bkNotes');
+  var notesSec = document.getElementById('rNotesSec');
+  if (notesEl && notesEl.value) {
+    if (notesSec) notesSec.style.display = 'block';
+    setTxt('rNotes', notesEl.value);
+  } else {
+    if (notesSec) notesSec.style.display = 'none';
+  }
+}
+
+/* ── RECEIPT TEXT ── */
+function buildRcptText() {
+  var nm    = document.getElementById('bkName');
+  var ph    = document.getElementById('bkPhone');
+  var lo    = document.getElementById('bkLoc');
+  var cr    = document.getElementById('bkCar');
+  var lyph  = document.getElementById('bkLoyPhone');
+  var dt    = document.getElementById('bkDate');
+  var notes = document.getElementById('bkNotes');
+  var name  = nm    ? (nm.value    || 'Client') : 'Client';
+  var phone = ph    ? (ph.value    || '—') : '—';
+  var loc   = lo    ? (lo.value    || '—') : '—';
+  var car   = cr    ? (cr.value    || '—') : '—';
+  var loyPh = lyph  ? (lyph.value  || phone) : phone;
+  var dateStr = dt && dt.value ? new Date(dt.value).toLocaleString('en-GB') : 'TBD';
+  var nts   = notes ? (notes.value || '') : '';
+  var sub   = calcSub();
+  var total = calcTotal();
+  var pts   = calcPts();
+  var ref   = 'TAD-' + Date.now().toString().slice(-6);
+  var lines = ['━━━━━━━━━━━━━━━━━━━━━━','THRIVE Auto Detailing','Driven by Detail','━━━━━━━━━━━━━━━━━━━━━━','Ref: '+ref,'','CLIENT: '+name,'PHONE: '+phone,'LOYALTY: '+loyPh,'LOCATION: '+loc,'VEHICLE: '+car,'DATE: '+dateStr,'','SERVICE:','Car Type: '+BK.carLabel,'Package: '+BK.pkgName+' — GHS '+BK.pkgPrice];
+  if (BK.addons.length > 0) {
+    lines.push('Add-Ons:');
+    for (var i=0;i<BK.addons.length;i++) lines.push('  + '+BK.addons[i].name+': GHS '+BK.addons[i].price);
+  }
+  lines.push('');
+  lines.push('SUBTOTAL: GHS '+sub);
+  if (BK.travel > 0) lines.push('TRAVEL (GHS 5/km): GHS '+BK.travel);
+  if (BK.discAmt > 0) lines.push(BK.discLabel+': -GHS '+BK.discAmt);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('TOTAL DUE: GHS '+total);
+  lines.push('LOYALTY POINTS: +'+pts+' pts');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('Payment: MoMo or Bank Transfer');
+  lines.push('50% deposit confirms booking');
+  if (nts) lines.push('Notes: '+nts);
+  lines.push('');
+  lines.push('0553 526 785 / 0504 345 296');
+  lines.push('WhatsApp & Calls · Ofankor, Accra');
+  lines.push('Thrive Group of Companies');
+  return lines.join('\n');
+}
+
+function sendWA() {
+  if (!BK.pkgName) { toast('Select a package first', '', '⚠️'); return; }
+  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(buildRcptText()), '_blank');
+  toast('Opening WhatsApp...', 'ok', '💬');
+}
+function copyRcpt() {
+  if (!BK.pkgName) { toast('Select a package first', '', '⚠️'); return; }
+  navigator.clipboard.writeText(buildRcptText()).then(function() {
+    toast('Receipt copied!', 'ok', '✅');
+    var b = document.getElementById('btnCopy');
+    if (b) { var orig = b.textContent; b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = orig; }, 2500); }
+  });
+}
+function openReceiptModal() {
+  if (!BK.pkgName) { toast('Select a package first', '', '⚠️'); return; }
+  var nm = document.getElementById('bkName');
+  var ph = document.getElementById('bkPhone');
+  var lo = document.getElementById('bkLoc');
+  var cr = document.getElementById('bkCar');
+  var dt = document.getElementById('bkDate');
+  var nt = document.getElementById('bkNotes');
+  var name  = nm ? (nm.value || 'Client') : 'Client';
+  var phone = ph ? (ph.value || '—') : '—';
+  var loc   = lo ? (lo.value || '—') : '—';
+  var car   = cr ? (cr.value || '—') : '—';
+  var dateStr = dt && dt.value ? new Date(dt.value).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'TBD';
+  var notes = nt ? nt.value : '';
+  var sub   = calcSub();
+  var total = calcTotal();
+  var pts   = calcPts();
+  var ref   = 'TAD-' + Date.now().toString().slice(-6);
+
+  var el = document.getElementById('rcptPaperContent');
+  if (!el) return;
+  el.innerHTML = '';
+
+  function addDiv(cls, html) {
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.innerHTML = html;
+    el.appendChild(d);
+    return d;
+  }
+  addDiv('rp-brand', '<div class="rp-name"><span>THRIVE</span> Auto Detailing</div><div class="rp-sl">Driven by Detail</div>');
+  addDiv('rp-ref', 'Ref: <strong>'+ref+'</strong> · '+new Date().toLocaleDateString('en-GB'));
+  addDiv('rp-sec', 'Client');
+  addDiv('rp-row', '<span>Name</span><span>'+name+'</span>');
+  addDiv('rp-row', '<span>Phone</span><span>'+phone+'</span>');
+  addDiv('rp-row', '<span>Location</span><span>'+loc+'</span>');
+  addDiv('rp-row', '<span>Vehicle</span><span>'+car+'</span>');
+  addDiv('rp-row', '<span>Date &amp; Time</span><span>'+dateStr+'</span>');
+  addDiv('rp-div', '');
+  addDiv('rp-sec', 'Service');
+  addDiv('rp-row', '<span>Car Type</span><span>'+BK.carLabel+'</span>');
+  addDiv('rp-row', '<span>'+BK.pkgName+'</span><span>GHS '+BK.pkgPrice+'</span>');
+  if (BK.addons.length > 0) {
+    addDiv('rp-div', '');
+    addDiv('rp-sec', 'Add-Ons');
+    for (var i=0;i<BK.addons.length;i++) {
+      addDiv('rp-row', '<span>'+BK.addons[i].name+'</span><span>GHS '+BK.addons[i].price.toLocaleString()+'</span>');
+    }
+  }
+  addDiv('rp-div', '');
+  addDiv('rp-row', '<span>Subtotal</span><span>GHS '+sub.toLocaleString()+'</span>');
+  if (BK.travel > 0) addDiv('rp-row', '<span>Travel (GHS 5/km)</span><span>GHS '+BK.travel+'</span>');
+  if (BK.discAmt > 0) addDiv('rp-row', '<span>'+BK.discLabel+'</span><span>-GHS '+BK.discAmt+'</span>');
+  addDiv('rp-total', '<span>TOTAL DUE</span><span>GHS '+total.toLocaleString()+'</span>');
+  addDiv('rp-pts',   '<span>⭐ Loyalty Points Earned</span><span>+'+pts+' pts</span>');
+  if (notes) addDiv('', '<div style="margin-top:.75rem;font-size:12px;color:var(--grey-mid);"><strong>Notes:</strong> '+notes+'</div>');
+  addDiv('rp-ftr', '<strong>0553 526 785 · 0504 345 296</strong><br>WhatsApp &amp; Calls · Ofankor, Accra<br>50% deposit confirms · MoMo or Bank Transfer<br><strong>Thrive Group of Companies</strong>');
+
+  openModal('modalRcpt');
+  toast('Receipt generated!', 'ok', '🧾');
+}
+
+/* ── RETAINER ── */
+function initRetainerCarGrid() {
+  attachCarGrid('retCarGrid', function() {
+    var grid = document.getElementById('retCarGrid');
+    var all  = grid.querySelectorAll('.cbtn');
+    for (var i=0;i<all.length;i++) all[i].classList.remove('sel');
+    this.classList.add('sel');
+    RET.car      = this.getAttribute('data-key');
+    RET.carLabel = this.getAttribute('data-name');
+    RET.plan     = null;
+    renderRetPlans();
+  });
+}
+
+function renderRetPlans() {
+  var grid = document.getElementById('retPlansGrid');
+  if (!grid || !RET.car) return;
+  grid.innerHTML = '';
+  for (var i=0;i<RETS.length;i++) {
+    var pl = RETS[i];
+    var pr = pl.prices[RET.car];
+    var card = document.createElement('div');
+    card.className = 'plan-card';
+    card.setAttribute('data-id', pl.id);
+    var badgeHTML  = pl.badge ? '<div class="plan-badge-pill" style="'+pl.badgeStyle+'">'+pl.badge+'</div>' : '';
+    var addonBadge = pl.addonDisc > 0 ? '<div class="plan-addon-badge">+'+pl.addonDisc+'% off Add-Ons</div>' : '';
+    var inclHTML   = '';
+    for (var j=0;j<pl.includes.length;j++) inclHTML += '<li>'+pl.includes[j]+'</li>';
+    card.innerHTML = badgeHTML
+      + '<div class="plan-hdr">'
+        + '<div class="plan-icon">'+pl.icon+'</div>'
+        + '<div class="plan-name">'+pl.name+'</div>'
+        + '<div class="plan-tag">'+pl.tag+'</div>'
+        + '<div class="plan-freq">'+pl.freq+'</div>'
+      + '</div>'
+      + '<div class="plan-pricing"><div class="plan-pr-row">'
+        + '<div>'
+          + '<div class="plan-reg">Regular: GHS '+pr.r+'/mo</div>'
+          + '<div class="plan-ret-lbl">Retainer Price</div>'
+          + '<div class="plan-ret-price" style="color:'+pl.color+';">GHS '+pr.ret+'</div>'
+          + '<div class="plan-ret-mo">per month</div>'
+          + addonBadge
+        + '</div>'
+        + '<div class="plan-save-block">'
+          + '<div class="plan-save-lbl">You Save</div>'
+          + '<div class="plan-save-mo">GHS '+pr.s+'/mo</div>'
+          + '<div class="plan-save-ann">GHS '+pr.ann+'/year</div>'
+          + '<div class="plan-save-pct">'+pr.pct+'% off</div>'
+        + '</div>'
+      + '</div></div>'
+      + '<div class="plan-inc">'
+        + '<div class="plan-inc-title">Included Every Month</div>'
+        + '<ul class="plan-inc-list">'+inclHTML+'</ul>'
+      + '</div>';
+    var selBtn = document.createElement('button');
+    selBtn.className = 'plan-sel-btn';
+    selBtn.style.background = pl.color;
+    selBtn.style.color = '#FFF';
+    selBtn.textContent = 'Select This Plan';
+    selBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      selRetPlan(this.parentElement);
+    });
+    card.appendChild(selBtn);
+    card.addEventListener('click', function() { selRetPlan(this); });
+    grid.appendChild(card);
+  }
+}
+
+function selRetPlan(el) {
+  if (!RET.car) {
+    toast('Select a car type first', '', '🚗');
+    var cg = document.getElementById('retCarGrid');
+    if (cg) cg.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  var id = el.getAttribute('data-id');
+  var pl = null;
+  for (var i=0;i<RETS.length;i++) { if (RETS[i].id === id) { pl = RETS[i]; break; } }
+  if (!pl) return;
+  var cards = document.querySelectorAll('.plan-card');
+  for (var i=0;i<cards.length;i++) { cards[i].classList.remove('sel'); cards[i].style.borderColor = ''; }
+  el.classList.add('sel');
+  el.style.borderColor = pl.color;
+  RET.plan = pl;
+  var vf = document.getElementById('retVehField');
+  if (vf) vf.style.display = (id === 'fleet') ? 'block' : 'none';
+  var fs = document.getElementById('retFormSec');
+  if (fs) { fs.style.display = 'block'; setTimeout(function(){ fs.scrollIntoView({behavior:'smooth',block:'start'}); }, 120); }
+  updRetSummary();
+}
+
+function updRetSummary() {
+  if (!RET.plan || !RET.car) return;
+  var pl  = RET.plan;
+  var pr  = pl.prices[RET.car];
+  var vEl = document.getElementById('retVeh');
+  var veh = (pl.id === 'fleet' && vEl) ? (parseInt(vEl.value) || 3) : 1;
+  var tot = pr.ret * veh;
+  var totS = pr.s * veh;
+  setTxt('rsb-plan',   pl.icon + ' ' + pl.name);
+  setTxt('rsb-car',    RET.carLabel);
+  setTxt('rsb-reg',    'GHS ' + (pr.r * veh) + '/mo');
+  setTxt('rsb-veh',    veh + (veh > 1 ? ' vehicles' : ' vehicle'));
+  setTxt('rsb-tot',    'GHS ' + tot + '/mo');
+  setTxt('rsb-savmo',  'GHS ' + totS);
+  setTxt('rsb-savann', 'GHS ' + (totS * 12));
+  setTxt('rsb-savpct', Math.round((pr.s / pr.r) * 100) + '%');
+  var ai = document.getElementById('rsb-add-item');
+  var ap = document.getElementById('rsb-add-pct');
+  if (pl.addonDisc > 0) {
+    if (ai) ai.style.display = 'block';
+    if (ap) ap.textContent   = pl.addonDisc + '%';
+  } else {
+    if (ai) ai.style.display = 'none';
+  }
+}
+
+function sendRetWA() {
+  if (!RET.plan || !RET.car) { toast('Select a plan first', '', '⚠️'); return; }
+  var pl   = RET.plan;
+  var pr   = pl.prices[RET.car];
+  var nm   = document.getElementById('retName');
+  var ph   = document.getElementById('retPhone');
+  var lo   = document.getElementById('retLoc');
+  var cm   = document.getElementById('retCarModel');
+  var rd   = document.getElementById('retDate');
+  var nt   = document.getElementById('retNotes');
+  var vEl  = document.getElementById('retVeh');
+  var name  = nm ? (nm.value || 'Client') : 'Client';
+  var phone = ph ? (ph.value || '—') : '—';
+  var loc   = lo ? (lo.value || '—') : '—';
+  var car   = cm ? (cm.value || '—') : '—';
+  var dt    = rd ? (rd.value  || 'TBC') : 'TBC';
+  var notes = nt ? (nt.value  || '') : '';
+  var veh   = (pl.id === 'fleet' && vEl) ? (parseInt(vEl.value) || 3) : 1;
+  var tot   = pr.ret * veh;
+  var totS  = pr.s * veh;
+  var pct   = Math.round((pr.s / pr.r) * 100);
+  var ref   = 'TAD-RET-' + Date.now().toString().slice(-6);
+  var lines = ['━━━━━━━━━━━━━━━━━━━━━━','THRIVE Auto Detailing','RETAINER PLAN ENQUIRY','━━━━━━━━━━━━━━━━━━━━━━','Ref: '+ref,'','CLIENT: '+name,'PHONE: '+phone,'LOCATION: '+loc,'VEHICLE: '+car,'START DATE: '+dt];
+  if (veh > 1) lines.push('VEHICLES: ' + veh);
+  lines.push('');
+  lines.push('PLAN: '+pl.icon+' '+pl.name);
+  lines.push('CAR TYPE: '+RET.carLabel);
+  lines.push('FREQUENCY: '+pl.freq);
+  if (pl.addonDisc > 0) lines.push('ADD-ON DISCOUNT: '+pl.addonDisc+'% off');
+  lines.push('DOUBLE LOYALTY POINTS on every visit');
+  lines.push('');
+  lines.push('REGULAR: GHS '+(pr.r*veh)+'/mo');
+  lines.push('RETAINER: GHS '+tot+'/mo');
+  lines.push('SAVING: GHS '+totS+'/mo ('+pct+'% off)');
+  lines.push('ANNUAL SAVING: GHS '+(totS*12));
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  if (notes) lines.push('Notes: '+notes);
+  lines.push('');
+  lines.push('Please confirm my retainer plan.');
+  lines.push('');
+  lines.push('0553 526 785 / 0504 345 296');
+  lines.push('Thrive Group of Companies');
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n')), '_blank');
+  toast('Opening WhatsApp for retainer...', 'ok', '💬');
+}
+
+/* ── DISTANCE ── */
+function calcDistCharge(km) {
+  var s = getDistSettings();
+  if (km <= 0) return 0;
+  if (km <= s.free) return 0;
+  var c = (km - s.free) * s.rate;
+  if (s.cap > 0) c = Math.min(c, s.cap);
+  return Math.round(c * 10) / 10;
+}
+function calcDistFromLoc() {
+  var locEl = document.getElementById('dLoc');
+  var resEl = document.getElementById('dLocRes');
+  if (!locEl || !resEl) return;
+  var loc = locEl.value;
+  var km  = findKm(loc);
+  if (km !== null) {
+    var ki = document.getElementById('dKmInput');
+    if (ki) ki.value = km;
+    resEl.className = 'locres lok';
+    resEl.textContent = '📍 ' + loc + ' ≈ ' + km + 'km from Ofankor Barrier';
+    renderDistResult(km, loc);
+  } else {
+    resEl.className = 'locres lerr';
+    resEl.textContent = 'Area not found. Try: East Legon, Tema, Spintex, Lapaz, Adenta, Madina, Cantonments...';
+  }
+}
+function calcDistFromKm() {
+  var ki = document.getElementById('dKmInput');
+  var km = parseFloat(ki ? ki.value : 0) || 0;
+  renderDistResult(km, '');
+}
+function renderDistResult(km, locLabel) {
+  var s      = getDistSettings();
+  var charge = calcDistCharge(km);
+  var note;
+  if (km <= 0) { note = 'No charge'; }
+  else if (km <= s.free) { note = 'Within ' + s.free + 'km free zone — FREE'; }
+  else {
+    note = '(' + km + 'km - ' + s.free + 'km free) × GHS ' + s.rate + '/km';
+    if (s.cap > 0) { var raw = (km - s.free) * s.rate; if (raw > s.cap) note += ' → capped at GHS ' + s.cap; }
+  }
+  var resEl = document.getElementById('dResult');
+  if (!resEl) return;
+  resEl.innerHTML = '';
+  function dr(lbl, val) {
+    var row = document.createElement('div');
+    row.className = 'dr';
+    row.innerHTML = '<span class="dl">'+lbl+'</span><span>'+val+'</span>';
+    resEl.appendChild(row);
+  }
+  dr('Location', (locLabel ? locLabel + ' ≈ ' : '') + km + 'km from Ofankor Barrier');
+  dr('Calculation', note);
+  dr('Rate beyond free zone', 'GHS ' + s.rate + '/km');
+  dr('Free zone', 'First ' + s.free + 'km = FREE (no charge)');
+  if (s.cap > 0) dr('Maximum cap', 'GHS ' + s.cap);
+  var tot = document.createElement('div');
+  tot.className = 'dtot';
+  tot.innerHTML = '<span class="dtl">TRAVEL CHARGE</span><span>GHS ' + charge + '</span>';
+  resEl.appendChild(tot);
+}
+function initZoneTable() { updZones(); }
+function updZones() {
+  var tbody = document.getElementById('zoneTblBody');
+  if (!tbody) return;
+  var s    = getDistSettings();
+  tbody.innerHTML = '';
+  for (var i=0;i<ZONES.length;i++) {
+    var area   = ZONES[i][0];
+    var km     = ZONES[i][1];
+    var charge = calcDistCharge(km);
+    var badge;
+    if (km <= s.free) badge = '<span class="zb zf">Free Zone</span>';
+    else if (s.cap > 0 && charge >= s.cap) badge = '<span class="zb">Capped</span>';
+    else if (km <= 12) badge = '<span class="zb zl">Low</span>';
+    else badge = '<span class="zb zh">Standard</span>';
+    var row = document.createElement('tr');
+    row.innerHTML = '<td>'+area+'</td><td>~'+km+'km</td><td>GHS '+charge+'</td><td>'+badge+'</td>';
+    tbody.appendChild(row);
+  }
+}
+
+/* ── LOYALTY ── */
+function loyLogin() {
+  var phoneEl = document.getElementById('loyPhone');
+  var errEl   = document.getElementById('loyErr');
+  if (!phoneEl || !errEl) return;
+  var phone = phoneEl.value.trim().replace(/\s+/g, '');
+  if (phone.length < 10) {
+    errEl.style.display = 'block';
+    errEl.textContent   = 'Please enter a valid phone number.';
+    return;
+  }
+  var acc = DEMOS[phone] || {name:'Valued Client', pts:0, tier:'silver', history:[]};
+  LOY = {phone:phone, name:acc.name, pts:acc.pts, tier:acc.tier, history:acc.history};
+  errEl.style.display = 'none';
+  var ls = document.getElementById('loyLoginSec');
+  var ld = document.getElementById('loyDashSec');
+  if (ls) ls.style.display = 'none';
+  if (ld) ld.style.display = 'block';
+  renderLoyDash();
+  toast('Welcome back, ' + LOY.name + '! 👋', 'gold', '⭐');
+}
+function loyLogout() {
+  LOY = null;
+  var ls = document.getElementById('loyLoginSec');
+  var ld = document.getElementById('loyDashSec');
+  if (ls) ls.style.display = 'block';
+  if (ld) ld.style.display = 'none';
+  var ph = document.getElementById('loyPhone');
+  if (ph) ph.value = '';
+}
+function renderLoyDash() {
+  if (!LOY) return;
+  var tier = TIERS[LOY.tier];
+  var pts  = LOY.pts;
+  setTxt('loyPtsNum',  pts.toLocaleString());
+  setTxt('loyTierIcon',tier.icon);
+  setTxt('loyTierName',tier.name);
+  setTxt('loyTierSub', LOY.name + ' · ' + tier.name + ' Member');
+  var tn = document.getElementById('loyTierName');
+  if (tn) tn.style.color = tier.color;
+
+  var progPct, progNext = '';
+  if (tier.next) {
+    progPct  = Math.min(100, Math.round((pts / tier.next) * 100));
+    var need = tier.next - pts;
+    setTxt('loyProgLbl',   'Progress to ' + tier.label + ' Tier');
+    setTxt('loyProgStart', pts);
+    setTxt('loyProgEnd',   tier.next);
+    progNext = need > 0 ? (need + ' more points to reach ' + tier.label) : '🎉 Ready to upgrade to ' + tier.label + '!';
+  } else {
+    progPct = 100;
+    setTxt('loyProgLbl',   'Thrive Elite — Maximum Tier Reached');
+    setTxt('loyProgStart', pts);
+    setTxt('loyProgEnd',   pts);
+    progNext = 'You have reached the highest level. Every service earns 1.5× points.';
+  }
+  var pb = document.getElementById('loyProgBar');
+  if (pb) pb.style.width = progPct + '%';
+  setTxt('loyProgNext', progNext);
+
+  var tids  = ['silver', 'gold', 'elite'];
+  var tcids = ['tc-silver', 'tc-gold', 'tc-elite'];
+  for (var t=0;t<tids.length;t++) {
+    var card = document.getElementById(tcids[t]);
+    if (!card) continue;
+    card.classList.toggle('cur', tids[t] === LOY.tier);
+    var ex = card.querySelector('.tc-cur-badge');
+    if (ex) ex.parentNode.removeChild(ex);
+    if (tids[t] === LOY.tier) {
+      var badge = document.createElement('div');
+      badge.className = 'tc-cur-badge';
+      badge.style.background = TIERS[tids[t]].color;
+      badge.textContent = 'YOUR TIER';
+      var perks = card.querySelector('.tc-perks');
+      if (perks) card.insertBefore(badge, perks);
+    }
+  }
+
+  var grid = document.getElementById('loyRedeemGrid');
+  if (grid) {
+    grid.innerHTML = '';
+    for (var i=0;i<REDEEM.length;i++) {
+      var r      = REDEEM[i];
+      var tierOk = r.tiers.indexOf(LOY.tier) !== -1;
+      var canR   = tierOk && pts >= r.pts;
+      var locked = !canR;
+      var lockMsg = !tierOk ? ('Requires ' + r.tiers[0] + ' tier') : ((r.pts - pts) + ' more points needed');
+      var div = document.createElement('div');
+      div.className = 'rdm-card' + (locked ? ' locked' : '');
+      div.setAttribute('data-cost',  r.pts);
+      div.setAttribute('data-title', r.title);
+      div.innerHTML = '<div class="rc-icon">'+r.icon+'</div>'
+        + '<div class="rc-title">'+r.title+'</div>'
+        + '<div class="rc-pts">⭐ '+r.pts+' points</div>'
+        + '<div class="rc-desc">'+r.desc+'</div>'
+        + (locked ? '<div class="rc-lock">'+lockMsg+'</div>' : '');
+      if (!locked) div.addEventListener('click', function() { doRedeem(this); });
+      grid.appendChild(div);
+    }
+  }
+
+  var histEl = document.getElementById('loyHistList');
+  if (histEl) {
+    histEl.innerHTML = '';
+    if (!LOY.history || LOY.history.length === 0) {
+      var msg = document.createElement('div');
+      msg.style.cssText = 'font-size:13px;color:var(--grey-lt);text-align:center;padding:1.5rem;';
+      msg.textContent = 'No services yet. Book your first service to start earning points!';
+      histEl.appendChild(msg);
+    } else {
+      for (var i=0;i<LOY.history.length;i++) {
+        var h   = LOY.history[i];
+        var row = document.createElement('div');
+        row.className = 'hist-item';
+        row.innerHTML = '<div><div class="hi-service">'+h.service+'</div><div class="hi-date">'+h.date+'</div></div>'
+          + '<div class="hi-pts">+'+h.pts+' pts ⭐</div>';
+        histEl.appendChild(row);
+      }
+    }
+  }
+}
+function doRedeem(el) {
+  var cost  = parseInt(el.getAttribute('data-cost'));
+  var title = el.getAttribute('data-title');
+  redeemPts(cost, title);
+}
+function redeemPts(cost, title) {
+  if (!LOY || LOY.pts < cost) return;
+  if (confirm('Redeem ' + cost + ' points for "' + title + '"?\n\nThis will send a redemption request to THRIVE via WhatsApp.')) {
+    LOY.pts -= cost;
+    var lines = [
+      'THRIVE LOYALTY REDEMPTION', '',
+      'Name: '+LOY.name, 'Phone: '+LOY.phone,
+      'Redemption: '+title, 'Points Used: '+cost,
+      'Remaining Balance: '+LOY.pts+' pts', '',
+      'Please confirm my redemption.', '',
+      '0553 526 785 / 0504 345 296'
+    ];
+    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n')), '_blank');
+    renderLoyDash();
+    toast('Redemption request sent! 🎉', 'ok', '✅');
+  }
+}
+
+/* ── CLIENTS ── */
+function getClients() {
+  try { var r = localStorage.getItem('thrive_v5_clients'); return r ? JSON.parse(r) : defaultClients(); }
+  catch(e) { return defaultClients(); }
+}
+function saveClients(cl) {
+  try { localStorage.setItem('thrive_v5_clients', JSON.stringify(cl)); } catch(e) {}
+}
+function defaultClients() {
+  return [
+    {id:1, name:'DNA Attoh',    phone:'0553526785', tier:'elite',  pts:1750, visits:12, last:'28 Apr 2026'},
+    {id:2, name:'Kwame Mensah', phone:'0244000000', tier:'gold',   pts:620,  visits:6,  last:'30 Apr 2026'},
+    {id:3, name:'Ama Boateng',  phone:'0500000000', tier:'silver', pts:180,  visits:2,  last:'25 Apr 2026'},
+    {id:4, name:'Kofi Asante',  phone:'0277123456', tier:'silver', pts:45,   visits:1,  last:'20 Apr 2026'}
+  ];
+}
+function renderClients() {
+  var container = document.getElementById('clientsList');
+  if (!container) return;
+  var clients  = getClients();
+  var searchEl = document.getElementById('clSearch');
+  var q = searchEl ? searchEl.value.toLowerCase() : '';
+  var filtered = [];
+  for (var i=0;i<clients.length;i++) {
+    var cl = clients[i];
+    if (!q || cl.name.toLowerCase().indexOf(q) !== -1 || cl.phone.indexOf(q) !== -1) {
+      filtered.push(cl);
+    }
+  }
+  container.innerHTML = '';
+  if (filtered.length === 0) {
+    var msg = document.createElement('div');
+    msg.style.cssText = 'font-size:13px;color:var(--grey-lt);text-align:center;padding:2rem;';
+    msg.textContent = 'No clients found';
+    container.appendChild(msg);
+    return;
+  }
+  for (var i=0;i<filtered.length;i++) {
+    var cl       = filtered[i];
+    var tier     = TIERS[cl.tier] || TIERS.silver;
+    var initials = cl.name.split(' ').map(function(w){ return w[0] || ''; }).join('').substring(0,2).toUpperCase();
+    var bCls     = cl.tier === 'elite' ? 'badge-red' : cl.tier === 'gold' ? 'badge-gold' : 'badge-grey';
+    var row = document.createElement('div');
+    row.className = 'client-row';
+    row.innerHTML = '<div class="client-av">'+initials+'</div>'
+      + '<div style="flex:1;">'
+        + '<div class="client-name">'+cl.name+'</div>'
+        + '<div class="client-phone">'+cl.phone+' · '+cl.visits+' visit'+(cl.visits!==1?'s':'')+' · Last: '+cl.last+'</div>'
+      + '</div>'
+      + '<span class="badge '+bCls+'">'+tier.name+'</span>'
+      + '<div class="client-pts">'+cl.pts.toLocaleString()+' pts</div>'
+      + '<div class="client-actions"></div>';
+    var waBtn = document.createElement('button');
+    waBtn.className = 'btn btn-black btn-sm';
+    waBtn.textContent = '💬';
+    waBtn.setAttribute('data-phone', cl.phone);
+    waBtn.setAttribute('data-name',  cl.name);
+    waBtn.addEventListener('click', function() {
+      waClient(this.getAttribute('data-phone'), this.getAttribute('data-name'));
+    });
+    row.querySelector('.client-actions').appendChild(waBtn);
+    container.appendChild(row);
+  }
+  var total = 0;
+  for (var i=0;i<clients.length;i++) total += clients[i].pts;
+  setTxt('cl-total',  clients.length);
+  setTxt('cl-pts',    total.toLocaleString());
+  setTxt('cl-elite',  clients.filter(function(cl){ return cl.tier==='elite'; }).length);
+  setTxt('dash-clients', clients.length);
+  setTxt('dash-pts',  total.toLocaleString());
+}
+function waClient(phone, name) {
+  var cleaned = phone.replace(/\D/g, '');
+  if (cleaned.charAt(0) === '0') cleaned = '233' + cleaned.substring(1);
+  var msg = 'Hello ' + name + ', this is THRIVE Auto Detailing. How can we help you today?';
+  window.open('https://wa.me/'+cleaned+'?text='+encodeURIComponent(msg), '_blank');
+}
+function addClient() {
+  var name  = prompt('Client full name:');  if (!name)  return;
+  var phone = prompt('Phone number:');       if (!phone) return;
+  var clients = getClients();
+  var newId = 0;
+  for (var i=0;i<clients.length;i++) { if (clients[i].id > newId) newId = clients[i].id; }
+  clients.push({id:newId+1, name:name, phone:phone, tier:'silver', pts:0, visits:0, last:'New client'});
+  saveClients(clients);
+  renderClients();
+  toast('Client ' + name + ' added!', 'ok', '✅');
+}
+
+/* ── MODALS ── */
+function openModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.add('open');
+}
+function closeModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', function() {
+  /* Sidebar nav — event delegation, no inline onclick */
+  var sbItems = document.querySelectorAll('.sb-item[data-page]');
+  for (var i=0;i<sbItems.length;i++) {
+    sbItems[i].addEventListener('click', function() { showPage(this.getAttribute('data-page')); });
+  }
+
+  /* Mobile menu toggle */
+  var menuBtn = document.querySelector('.menu-toggle');
+  if (menuBtn) menuBtn.addEventListener('click', toggleSidebar);
+
+  /* Sidebar overlay */
+  var sbOv = document.getElementById('sbOverlay');
+  if (sbOv) sbOv.addEventListener('click', closeSidebar);
+
+  /* Search */
+  var srch = document.getElementById('topSearchInput');
+  if (srch) srch.addEventListener('keydown', function(e){ if(e.key==='Enter') handleSearch(this.value); });
+
+  /* Topbar buttons */
+  var nb = document.querySelector('.topbar-btn');
+  if (nb) nb.addEventListener('click', function(){ showPage('pg-booking'); });
+
+  /* Quick action cards */
+  var qas = document.querySelectorAll('.qa-card[data-page]');
+  for (var i=0;i<qas.length;i++) {
+    qas[i].addEventListener('click', function(){ showPage(this.getAttribute('data-page')); });
+  }
+
+  /* Modal overlay click to close */
+  var movs = document.querySelectorAll('.modal-ov');
+  for (var i=0;i<movs.length;i++) {
+    movs[i].addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+  }
+
+  /* ESC to close modals */
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      var open = document.querySelectorAll('.modal-ov.open');
+      for (var i=0;i<open.length;i++) open[i].classList.remove('open');
+    }
+  });
+
+  /* Build car grids */
+  initBookingCarGrid();
+  initRetainerCarGrid();
+
+  /* Build addon grid */
+  initAddons();
+
+  /* Location auto-calc on blur */
+  var bkLoc = document.getElementById('bkLoc');
+  if (bkLoc) bkLoc.addEventListener('blur', function(){ if(this.value.length>2) autoCalcTravel(); });
+
+  /* Init zone table */
+  initZoneTable();
+
+  /* Render clients */
+  renderClients();
+
+  /* Welcome */
+  setTimeout(function(){ toast('Welcome to THRIVE Business System v5', 'gold', '⭐'); }, 800);
+
+  console.log('THRIVE Business System v5 — loaded clean.');
+});
+
+</script>
+</body>
+</html>
